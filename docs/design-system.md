@@ -3,86 +3,108 @@
 Design system commun à toutes les applications SAB (SABBOX, SABHOME,
 SABNOTES, SABPLANNING, SABFLUX, SABKEYS, SABMAIL).
 
-> Objectif : une identité cohérente. Aucune app ne doit ressembler à un
-> produit différent. Une seule famille visuelle.
+L’identité visuelle commune s’appuie sur le logo SABLAB et ses trois couleurs de marque.
 
 ---
 
 ## 1. Identité visuelle
 
-| Élément | Choix | Pourquoi |
-|---------|-------|----------|
-| Ambiance | Sombre, profond, calme | C'est un cerveau, pas un réseau social |
-| Accent | Violet électrique | Unique, mémorable, indépendant des GAFAM |
-| Style | Flat, arrondi, aéré | Moderne, lisible sur mobile |
-| Densité | Confortable | On passe du temps dessus, ça doit respirer |
+| Élément | Choix | Usage |
+|---------|-------|-------|
+| Ambiance | Sombre, nette et lumineuse | Surfaces noires, textes blancs et points d’attention dorés |
+| Accent | Or SABLAB | Action principale, sélection et focus |
+| Style | Plat, arrondi, aéré | Aplats, contours fins et hiérarchie typographique |
+| Densité | Confortable | Espaces généreux et lecture facile sur mobile |
+
+### Logo SABLAB
+
+| Fond | Variante recommandée |
+|------|-----------------------|
+| Noir | Blanc sur noir ou or sur fond transparent |
+| Blanc | Noir sur blanc ou noir sur fond transparent |
+| Or | Noir sur or ou noir sur fond transparent |
+
+Utiliser les PNG fournis avec leurs proportions d’origine. Sur les supports
+clairs, la variante or sur blanc peut servir de signature graphique lorsque la
+mention « Digital Experience Laboratory » reste lisible. Pour les petites tailles,
+préférer la variante noire sur blanc. Vérifier le contraste des variantes
+transparentes sur leur fond réel.
 
 ---
 
 ## 2. Palette de couleurs
 
-### Surfaces
+### Couleurs de marque
 
 | Token | Hex | Usage |
 |-------|-----|-------|
-| `bg` | `#0A0A0F` | Fond principal |
-| `surface` | `#14141F` | Cartes, bulles, panneaux |
-| `surface-elevated` | `#1E1E2E` | Dialogues, menus flottants |
-| `surface-hover` | `#252538` | État pressé / survol |
-| `border` | `#2A2A3C` | Séparateurs, bordures |
+| `brand-black` | `#000000` | Fond principal du thème sombre et texte sur or |
+| `brand-white` | `#FFFFFF` | Texte principal sur fond sombre et fond des supports clairs |
+| `brand-gold` | `#D4AF37` | Or exact du logo, actions principales, sélection et focus |
 
-### Texte
+### Surfaces et texte
 
 | Token | Hex | Usage |
 |-------|-----|-------|
-| `text-primary` | `#F0F0F5` | Titres, texte principal |
-| `text-secondary` | `#9090A8` | Sous-titres, placeholders |
-| `text-muted` | `#5A5A72` | Texte désactivé, timestamps |
+| `bg` | `#000000` | Fond principal |
+| `surface` | `#121212` | Cartes, bulles et panneaux |
+| `surface-elevated` | `#1C1C1C` | Dialogues et menus flottants |
+| `surface-hover` | `#282828` | Survol ou pression sur une surface neutre |
+| `border` | `#353535` | Séparateurs et bordures décoratives |
+| `border-control` | `#767676` | Contour des champs et des contrôles |
+| `text-primary` | `#FFFFFF` | Titres et texte principal |
+| `text-secondary` | `#CCCCCC` | Sous-titres et texte d’aide |
+| `text-muted` | `#A3A3A3` | Métadonnées et navigation inactive |
 
 ### Accent
 
 | Token | Hex | Usage |
 |-------|-----|-------|
-| `accent` | `#7C5CFC` | Boutons, liens, actifs |
-| `accent-hover` | `#9B7FFF` | Survol |
-| `accent-soft` | `#7C5CFC20` | Fond de sélection, badges |
-| `accent-text` | `#C4B5FF` | Texte sur fond accent |
+| `accent` | `#D4AF37` | Actions principales et focus |
+| `accent-hover` | `#E7C65D` | Survol d’une action principale |
+| `accent-soft` | `#30270F` | Fond de sélection et badges |
+| `accent-text` | `#D4AF37` | Liens sur fond sombre et texte des badges |
+| `on-accent` | `#000000` | Texte et icônes sur aplat or |
 
-### Sémantique
+Le noir sur l’or offre un contraste d’environ 9,99:1. L’or sur blanc
+offre environ 2,10:1. Sur fond blanc, utiliser le noir pour les textes,
+les liens et les icônes fonctionnelles. Réserver l’or de marque aux aplats
+avec texte noir et aux éléments décoratifs.
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `success` | `#34D399` | Succès, positif |
-| `warning` | `#FBBF24` | Alerte |
-| `error` | `#F87171` | Erreur, négatif |
-| `info` | `#60A5FA` | Info neutre |
+### États et applications
 
-### Accents par satellite
+Toutes les applications SAB partagent l’accent or. Le nom et l’icône
+identifient chaque application.
 
-| App | Couleur |
-|-----|---------|
-| SABBOX | `#7C5CFC` (violet) |
-| SABHOME | `#7C5CFC` (violet) |
-| SABNOTES | `#60A5FA` (bleu) |
-| SABPLANNING | `#34D399` (vert) |
-| SABFLUX | `#FBBF24` (or) |
-| SABKEYS | `#F87171` (rouge doux) |
-| SABMAIL | `#A78BFA` (violet clair) |
+| État | Traitement |
+|------|------------|
+| Succès | Coche et libellé « Réussi » en blanc |
+| Avertissement | Triangle et libellé « Attention » en or sur fond sombre |
+| Erreur | Icône d’erreur et message explicite en blanc, bordure visible pour un champ invalide |
+| Information | Icône d’information et libellé en blanc |
 
 ---
 
 ## 3. Typographie
 
-Police : **Inter** (gratuite). Alternative mono : **JetBrains Mono**.
+**Manrope** donne aux titres un dessin géométrique qui reprend les formes
+rondes du logo. **Inter** garde les textes d’interface lisibles à petite taille.
+**JetBrains Mono** reste la police des contenus à chasse fixe.
 
-| Token | Taille | Poids | Usage |
-|-------|--------|-------|-------|
-| `display` | 28sp | Bold | Titre de page |
-| `title` | 20sp | SemiBold | Titre de section |
-| `heading` | 16sp | SemiBold | Titre de carte |
-| `body` | 14sp | Regular | Texte principal |
-| `caption` | 12sp | Regular | Métadonnées |
-| `mono` | 13sp | Regular | Code, montants |
+| Token | Police | Taille / interligne | Graisse | Usage |
+|-------|--------|----------------------|---------|-------|
+| `display` | Manrope | 32 / 38sp | 800 | Titre de page |
+| `title` | Manrope | 24 / 30sp | 700 | Titre de section |
+| `heading` | Manrope | 18 / 24sp | 700 | Titre de carte |
+| `body` | Inter | 16 / 24sp | 400 | Texte principal |
+| `caption` | Inter | 12 / 16sp | 500 | Métadonnées et labels courts |
+| `mono` | JetBrains Mono | 13 / 18sp | 400 | Code et données à aligner |
+
+Utiliser des titres blancs sur fond sombre. L’éclat vient du contraste,
+des aplats or et de l’espace autour des titres. Préférer une casse naturelle
+et un texte sans halo, ombre ni dégradé. En cas d’indisponibilité des polices,
+utiliser la sans-serif système pour Manrope et Inter, et la monospace système
+pour JetBrains Mono.
 
 ---
 
@@ -108,10 +130,10 @@ Police : **Inter** (gratuite). Alternative mono : **JetBrains Mono**.
 
 | Variante | Fond | Texte | Usage |
 |----------|------|-------|-------|
-| Primary | `accent` | blanc | Action principale |
+| Primary | `accent` | `on-accent` | Action principale |
 | Secondary | `surface-elevated` | `text-primary` | Action secondaire |
-| Ghost | transparent | `accent` | Lien, action discrète |
-| Danger | `error` | blanc | Suppression |
+| Ghost | transparent | `accent-text` | Lien, action discrète |
+| Danger | `surface-elevated` | `text-primary` | Action destructive avec icône et libellé explicite, par exemple « Supprimer » |
 
 ### Carte
 Fond `surface` · bordure `border` 1dp · rayon `radius-md` · padding `space-md`.
@@ -120,17 +142,17 @@ Fond `surface` · bordure `border` 1dp · rayon `radius-md` · padding `space-md
 
 | Rôle | Fond | Texte | Alignement |
 |------|------|-------|-----------|
-| Utilisateur | `accent` | blanc | Droite |
+| Utilisateur | `accent` | `on-accent` | Droite |
 | SABBOX | `surface-elevated` | `text-primary` | Gauche |
 
 ### Input
-Fond `surface` · bordure `border` (accent au focus) · rayon `radius-sm` · padding `space-sm`.
+Fond `surface` · bordure `border-control` (contour `accent` de 2dp au focus) · rayon `radius-sm` · padding `space-sm`.
 
 ### Badge
 Fond `accent-soft` · texte `accent-text` · rayon `radius-full` · padding 4dp 10dp.
 
 ### Bottom Navigation
-Fond `bg` · actif `accent` · inactif `text-muted` · label `caption`.
+Fond `bg` · actif `accent` avec icône et libellé mis en évidence · inactif `text-muted` · label `caption`.
 
 ---
 
@@ -155,18 +177,18 @@ Fond `bg` · actif `accent` · inactif `text-muted` · label `caption`.
 
 ## 8. Thème partagé
 
-Source de vérité unique : `shared/src/main/kotlin/dev/sabkit/shared/theme/SabkitTheme.kt`.
-
-Toutes les apps importent ce fichier. Changer une couleur ici met à jour
-tout l'écosystème.
+Le thème commun est défini dans `shared/src/main/kotlin/dev/sabkit/shared/theme/SabkitTheme.kt`.
+Pour appliquer cette charte dans les applications, reporter les tokens de couleur
+et les styles typographiques dans ce thème partagé. Utiliser les rôles du thème
+dans les composants pour que toutes les applications bénéficient des mêmes choix.
 
 ---
 
 ## 9. Règles non négociables
 
-- **Jamais de blanc pur** — fond `#0A0A0F`, jamais `#FFFFFF`
-- **Jamais de noir pur** — texte `#F0F0F5`, jamais `#000000`
-- **Un seul accent visible par écran** — le violet guide l'œil
-- **Coins toujours arrondis** — minimum 8dp
-- **Paddings généreux** — minimum 16dp
-- **Mode sombre uniquement** — pas de light mode
+- Les applications utilisent le thème sombre. Le blanc est aussi un fond prévu pour les supports de marque clairs.
+- L’or est l’unique accent de marque. Réserver ses aplats aux actions principales et aux sélections.
+- Utiliser du texte et des icônes noirs sur fond or.
+- Indiquer les erreurs, avertissements et sélections par un libellé, une icône ou un autre repère visuel en plus de la couleur.
+- Viser au moins 4,5:1 pour le texte courant, et 3:1 pour le grand texte et les contours des contrôles nécessaires à leur identification.
+- Utiliser un rayon d’au moins 8dp et un padding de 16dp ou plus pour les cartes et les sections.
