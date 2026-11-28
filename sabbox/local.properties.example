@@ -1,0 +1,5 @@
+# Template pour local.properties (SABBOX)
+# Copiez ce fichier vers 'local.properties' et renseignez vos clés d'API personnelles
+
+GEMINI_API_KEY=
+GROQ_API_KEY=
