@@ -5,6 +5,9 @@ SABNOTES, SABPLANNING, SABFLUX, SABKEYS, SABMAIL).
 
 L’identité visuelle commune s’appuie sur le logo SABLAB et ses trois couleurs de marque.
 
+Les [références visuelles SABLAB](design-assets/README.md) illustrent la palette,
+la typographie, les composants et leur application sur des écrans SABBOX.
+
 ---
 
 ## 1. Identité visuelle
