@@ -7,7 +7,7 @@ object GeminiBrain : Brain {
     override val name = "Gemini"
 
     private val model = GenerativeModel(
-        modelName = "gemini-2.0-flash",
+        modelName = "gemini-1.5-flash-latest",
         apiKey = BuildConfig.GEMINI_API_KEY
     )
 
