@@ -16,26 +16,33 @@ object GroqBrain : Brain {
     private val mediaType = "application/json".toMediaType()
 
     override suspend fun ask(question: String): String = withContext(Dispatchers.IO) {
-        val body = JSONObject().apply {
-            put("model", "llama-3.3-70b-versatile")
-            put("messages", JSONArray().put(
-                JSONObject().put("role", "user").put("content", question)
-            ))
-        }.toString().toRequestBody(mediaType)
+        try {
+            val body = JSONObject().apply {
+                put("model", "llama-3.3-70b-versatile")
+                put("messages", JSONArray().put(
+                    JSONObject().put("role", "user").put("content", question)
+                ))
+            }.toString().toRequestBody(mediaType)
 
-        val request = Request.Builder()
-            .url("https://api.groq.com/openai/v1/chat/completions")
-            .addHeader("Authorization", "Bearer ${BuildConfig.GROQ_API_KEY}")
-            .post(body)
-            .build()
+            val request = Request.Builder()
+                .url("https://api.groq.com/openai/v1/chat/completions")
+                .addHeader("Authorization", "Bearer ${BuildConfig.GROQ_API_KEY}")
+                .post(body)
+                .build()
 
-        client.newCall(request).execute().use { response ->
-            val json = response.body?.string() ?: return@use "Pas de réponse."
-            JSONObject(json)
-                .getJSONArray("choices")
-                .getJSONObject(0)
-                .getJSONObject("message")
-                .getString("content")
+            client.newCall(request).execute().use { response ->
+                val json = response.body?.string() ?: return@use "Pas de réponse."
+                val jsonObj = JSONObject(json)
+                if (jsonObj.has("error")) {
+                    return@use "Erreur Groq: ${jsonObj.getJSONObject("error").optString("message")}"
+                }
+                jsonObj.getJSONArray("choices")
+                    .getJSONObject(0)
+                    .getJSONObject("message")
+                    .getString("content")
+            }
+        } catch (e: Exception) {
+            "Erreur Groq: ${e.localizedMessage ?: e.message}"
         }
     }
 }
