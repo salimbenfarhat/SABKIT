@@ -15,10 +15,10 @@ object GroqBrain : Brain {
     private val client = OkHttpClient()
     private val mediaType = "application/json".toMediaType()
 
-    override suspend fun ask(question: String): String = withContext(Dispatchers.IO) {
+    override suspend fun ask(question: String, modelName: String): String = withContext(Dispatchers.IO) {
         try {
             val body = JSONObject().apply {
-                put("model", "llama-3.3-70b-versatile")
+                put("model", modelName)
                 put("messages", JSONArray().put(
                     JSONObject().put("role", "user").put("content", question)
                 ))

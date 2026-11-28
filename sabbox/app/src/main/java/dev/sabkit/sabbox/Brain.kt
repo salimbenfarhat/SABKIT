@@ -1,8 +1,18 @@
 package dev.sabkit.sabbox
 
-enum class BrainProvider { GEMINI, GROQ }
+enum class BrainProvider(val displayName: String) {
+    GEMINI("Gemini"),
+    GROQ("Groq");
+
+    fun getModels(): List<String> = when (this) {
+        GEMINI -> listOf("gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro")
+        GROQ -> listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant")
+    }
+
+    fun getDefaultModel(): String = getModels().first()
+}
 
 interface Brain {
     val name: String
-    suspend fun ask(question: String): String
+    suspend fun ask(question: String, modelName: String): String
 }
