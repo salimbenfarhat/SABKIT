@@ -3,6 +3,7 @@ package dev.sabkit.sabbox
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,7 +22,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             SabkitTheme {
-                SabboxScreen()
+                var showSplash by remember { mutableStateOf(true) }
+                if (showSplash) {
+                    SplashScreen(
+                        onSplashFinished = { showSplash = false }
+                    )
+                } else {
+                    SabboxScreen()
+                }
             }
         }
     }
@@ -40,7 +48,7 @@ fun SabboxScreen() {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text(
                 "SABBOX",
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 color = SabAccent
             )
             Spacer(Modifier.height(8.dp))
@@ -52,7 +60,11 @@ fun SabboxScreen() {
                         color = if (active) SabAccentSoft else SabSurfaceElevated,
                         shape = MaterialTheme.shapes.small,
                         modifier = Modifier
-                            .padding(2.dp)
+                            .border(
+                                width = 1.dp,
+                                color = if (active) SabAccent else SabBorder,
+                                shape = MaterialTheme.shapes.small
+                            )
                             .clickable { provider = p }
                     ) {
                         Text(
@@ -83,8 +95,18 @@ fun SabboxScreen() {
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Ta question...") },
-                    enabled = !loading
+                    placeholder = { Text("Ta question...", color = SabTextMuted) },
+                    enabled = !loading,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = SabSurface,
+                        unfocusedContainerColor = SabSurface,
+                        disabledContainerColor = SabSurface,
+                        focusedBorderColor = SabAccent,
+                        unfocusedBorderColor = SabBorderControl,
+                        focusedTextColor = SabTextPrimary,
+                        unfocusedTextColor = SabTextPrimary
+                    ),
+                    shape = MaterialTheme.shapes.small
                 )
                 Spacer(Modifier.width(8.dp))
                 Button(
@@ -102,9 +124,14 @@ fun SabboxScreen() {
                             }
                         }
                     },
-                    enabled = !loading
+                    enabled = !loading,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = SabAccent,
+                        contentColor = SabOnAccent
+                    ),
+                    shape = MaterialTheme.shapes.small
                 ) {
-                    Text("➤")
+                    Text("➤", color = SabOnAccent)
                 }
             }
         }
@@ -127,13 +154,13 @@ fun MessageBubble(role: String, text: String) {
                 Text(
                     role,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isMe) Color.White.copy(alpha = 0.7f) else SabTextMuted
+                    color = if (isMe) SabOnAccent.copy(alpha = 0.7f) else SabTextMuted
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isMe) Color.White else SabTextPrimary
+                    color = if (isMe) SabOnAccent else SabTextPrimary
                 )
             }
         }
