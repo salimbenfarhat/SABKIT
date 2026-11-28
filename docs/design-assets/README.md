@@ -12,3 +12,12 @@ Pour guider une IA, donner le Markdown et la planche qui correspond au travail d
 | [Formulaire et validation](examples/05-formulaire-et-validation.png) | Concevoir un parcours de saisie, de correction et de confirmation, avec liste déroulante, boutons radio, cases à cocher et interrupteurs. | Composants, états et applications |
 
 L’écran SABBOX illustre la composition d’un écran mobile. Adapter ses libellés, son contenu et ses actions à l’application concernée.
+
+## Logos SABLAB
+
+| Fichier | Usage |
+| --- | --- |
+| [Logo blanc](brand/LOGO_SABLAB_WHITE_ON_TRANSPARENT.png) | Version principale sur fond noir ou sombre. |
+| [Logo noir](brand/LOGO_SABLAB_BLACK_ON_TRANSPARENT.png) | Fonds blancs et dorés. |
+| [Logo or](brand/LOGO_SABLAB_GOLD_ON_TRANSPARENT.png) | Signature de marque sur fond noir. |
+| [Logo pour l’écran de lancement](brand/splash/sablab-splash-logo.png) | Variante blanche recadrée, avec signature et marge transparente. Centrer sur fond noir. |
