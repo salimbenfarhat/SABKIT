@@ -1,0 +1,91 @@
+package dev.sabkit.sabbrain
+
+import android.content.Context
+import java.io.File
+
+enum class SabBrainDocType { RACINE, SAVOIR, MILIEU }
+
+data class SabBrainDocument(
+    val fileName: String,
+    val relativePath: String,
+    val type: SabBrainDocType,
+    val content: String,
+    val lastModified: Long
+)
+
+class SabBrainReader(private val context: Context) {
+
+    fun getBrainDirectory(): File {
+        val externalDir = context.getExternalFilesDir(null)
+        val brainDir = File(externalDir, "SABBRAIN")
+        if (!brainDir.exists()) {
+            brainDir.mkdirs()
+            createDefaultBrainStructure(brainDir)
+        }
+        return brainDir
+    }
+
+    private fun createDefaultBrainStructure(brainDir: File) {
+        val racineFolder = File(brainDir, "racine").apply { mkdirs() }
+        val savoirFolder = File(brainDir, "savoir").apply { mkdirs() }
+        val milieuFolder = File(brainDir, "milieu").apply { mkdirs() }
+
+        File(racineFolder, "00-identite.md").writeText(
+            """
+            # Identité & Valeurs SABKIT
+            - Nom de l'utilisateur : Salim
+            - Vision : Second cerveau personnel, souverain et open-source.
+            - Principes : Souveraineté, Local-first, Validation humaine, Modulaire, 100% en Français.
+            """.trimIndent()
+        )
+
+        File(savoirFolder, "projets-sabkit.md").writeText(
+            """
+            # Fiche Projets SABKIT
+            - SABBOX : Chatbox & Orchestrateur central
+            - SABHOME : Launcher Android sur-mesure
+            - SABFORGE : VPS & Cerveau auto-hébergé
+            - SABBRAIN : Mémoire documentaire Markdown
+            """.trimIndent()
+        )
+
+        File(milieuFolder, "contexte-actuel.md").writeText(
+            """
+            # Contexte de développement
+            - Développement actif de SABBOX v0 et SABBRAIN v0.
+            - Intégration multi-modules sous Android Studio.
+            """.trimIndent()
+        )
+    }
+
+    fun loadAllDocuments(): List<SabBrainDocument> {
+        val brainDir = getBrainDirectory()
+        val docs = mutableListOf<SabBrainDocument>()
+
+        brainDir.walkTopDown().filter { it.isFile && (it.extension == "md" || it.extension == "markdown") }.forEach { file ->
+            val relPath = file.relativeTo(brainDir).path
+            val docType = when {
+                relPath.startsWith("racine") -> SabBrainDocType.RACINE
+                relPath.startsWith("savoir") -> SabBrainDocType.SAVOIR
+                relPath.startsWith("milieu") -> SabBrainDocType.MILIEU
+                else -> SabBrainDocType.SAVOIR
+            }
+
+            docs.add(
+                SabBrainDocument(
+                    fileName = file.name,
+                    relativePath = relPath,
+                    type = docType,
+                    content = file.readText(),
+                    lastModified = file.lastModified()
+                )
+            )
+        }
+        return docs
+    }
+
+    fun getRacineContext(): String {
+        val docs = loadAllDocuments().filter { it.type == SabBrainDocType.RACINE }
+        return docs.joinToString("\n\n") { "--- [RACINE: ${it.fileName}] ---\n${it.content}" }
+    }
+}
