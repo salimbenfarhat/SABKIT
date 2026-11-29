@@ -1,5 +1,9 @@
 package dev.sabkit.sabbox
 
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -28,6 +32,7 @@ fun SettingsScreen(
     }
     var isDarkMode by remember { mutableStateOf(settingsManager.isDarkModeEnabled) }
     var showClearConfirmDialog by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
 
     var profilesList by remember { mutableStateOf(profileManager.getProfiles()) }
@@ -35,6 +40,44 @@ fun SettingsScreen(
 
     var editingProfile by remember { mutableStateOf<Profile?>(null) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
+
+    // Launcher for exporting file to local storage
+    val createDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val jsonContent = BackupManager.generateBackupJson(context)
+            val success = BackupManager.writeBackupToUri(context, uri, jsonContent)
+            if (success) {
+                Toast.makeText(context, "Sauvegarde enregistrée avec succès sur le stockage local.", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Échec de l'enregistrement de la sauvegarde.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    // Launcher for importing backup file
+    val importDocumentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val jsonContent = BackupManager.readBackupFromUri(context, uri)
+            if (jsonContent != null) {
+                val success = BackupManager.restoreBackupJson(context, jsonContent)
+                if (success) {
+                    profilesList = profileManager.getProfiles()
+                    activeProfile = profileManager.getActiveProfile()
+                    selectedProvider = settingsManager.defaultProvider
+                    selectedModel = settingsManager.getDefaultModelFor(selectedProvider)
+                    Toast.makeText(context, "Restauration effectuée avec succès !", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, "Format de fichier invalide.", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(context, "Impossible de lire le fichier.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -245,6 +288,86 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(24.dp))
 
+            // Section SAUVEGARDE & RESTAURATION
+            Text(
+                "SAUVEGARDE & RESTAURATION",
+                style = MaterialTheme.typography.labelSmall,
+                color = SabAccentText
+            )
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                color = SabSurface,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, MaterialTheme.shapes.medium)
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                            .clickable { showExportDialog = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("Exporter la sauvegarde", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                                Text("Cloud (Google Drive, OneDrive, pCloud...) ou stockage local", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                            }
+                            Text("↑", style = MaterialTheme.typography.bodyMedium, color = SabAccentText)
+                        }
+                    }
+
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                            .clickable { importDocumentLauncher.launch("*/*") }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("Importer une sauvegarde", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                                Text("Restaurer vos conversations et profils depuis un fichier .sabbox / .json", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                            }
+                            Text("↓", style = MaterialTheme.typography.bodyMedium, color = SabAccentText)
+                        }
+                    }
+
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                            .clickable { showClearConfirmDialog = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Effacer tout l'historique", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                            Text("Effacer", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
             // Section APPARENCE
             Text(
                 "APPARENCE",
@@ -283,33 +406,6 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // Section DONNÉES
-            Text(
-                "DONNÉES",
-                style = MaterialTheme.typography.labelSmall,
-                color = SabAccentText
-            )
-            Spacer(Modifier.height(8.dp))
-            Surface(
-                color = SabSurface,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, MaterialTheme.shapes.medium)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showClearConfirmDialog = true }
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Effacer tout l'historique", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
-                    Text("Effacer", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
-                }
-            }
-
-            Spacer(Modifier.height(24.dp))
-
             // Section À PROPOS
             Text(
                 "À PROPOS",
@@ -333,6 +429,46 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+
+    if (showExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showExportDialog = false },
+            title = { Text("Exporter la sauvegarde", color = SabTextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Choisissez la destination de votre sauvegarde :", color = SabTextSecondary)
+                    Spacer(Modifier.height(4.dp))
+                    Button(
+                        onClick = {
+                            showExportDialog = false
+                            BackupManager.shareBackupToCloud(context)
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = SabAccent, contentColor = SabOnAccent),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Partager vers le Cloud (Drive, OneDrive, pCloud...)", color = SabOnAccent)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showExportDialog = false
+                            val fileName = "sabbox_backup_${System.currentTimeMillis()}.sabbox"
+                            createDocumentLauncher.launch(fileName)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Enregistrer sur le téléphone", color = SabAccentText)
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showExportDialog = false }) {
+                    Text("Annuler", color = SabTextMuted)
+                }
+            },
+            containerColor = SabSurfaceElevated
+        )
     }
 
     if (showClearConfirmDialog) {
