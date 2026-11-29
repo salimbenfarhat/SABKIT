@@ -15,13 +15,17 @@ object GroqBrain : Brain {
     private val client = OkHttpClient()
     private val mediaType = "application/json".toMediaType()
 
-    override suspend fun ask(question: String, modelName: String): String = withContext(Dispatchers.IO) {
+    override suspend fun ask(question: String, modelName: String, systemPrompt: String): String = withContext(Dispatchers.IO) {
         try {
+            val messagesArray = JSONArray()
+            if (systemPrompt.isNotBlank()) {
+                messagesArray.put(JSONObject().put("role", "system").put("content", systemPrompt))
+            }
+            messagesArray.put(JSONObject().put("role", "user").put("content", question))
+
             val body = JSONObject().apply {
                 put("model", modelName)
-                put("messages", JSONArray().put(
-                    JSONObject().put("role", "user").put("content", question)
-                ))
+                put("messages", messagesArray)
             }.toString().toRequestBody(mediaType)
 
             val request = Request.Builder()

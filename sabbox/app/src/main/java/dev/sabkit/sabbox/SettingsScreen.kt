@@ -19,6 +19,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
+    val profileManager = remember { ProfileManager(context) }
 
     var selectedProvider by remember { mutableStateOf(settingsManager.defaultProvider) }
     var selectedModel by remember {
@@ -27,6 +28,12 @@ fun SettingsScreen(
     var isDarkMode by remember { mutableStateOf(settingsManager.isDarkModeEnabled) }
     var showClearConfirmDialog by remember { mutableStateOf(false) }
     var modelDropdownExpanded by remember { mutableStateOf(false) }
+
+    var profilesList by remember { mutableStateOf(profileManager.getProfiles()) }
+    var activeProfile by remember { mutableStateOf(profileManager.getActiveProfile()) }
+
+    var editingProfile by remember { mutableStateOf<Profile?>(null) }
+    var showEditProfileDialog by remember { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -56,9 +63,109 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(24.dp))
 
+            // Section PROFILS & PERSONAS
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "PROFILS & PERSONAS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SabAccentText
+                )
+                TextButton(
+                    onClick = {
+                        editingProfile = Profile(
+                            id = "custom_${System.currentTimeMillis()}",
+                            name = "Nouveau Profil",
+                            systemPrompt = "Tu es un assistant virtuel serviable.",
+                            provider = BrainProvider.GEMINI,
+                            model = "gemini-2.5-flash"
+                        )
+                        showEditProfileDialog = true
+                    }
+                ) {
+                    Text("+ Nouveau Profil", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+
+            Surface(
+                color = SabSurface,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, MaterialTheme.shapes.medium)
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    profilesList.forEach { profile ->
+                        val isActive = profile.id == activeProfile.id
+                        Surface(
+                            color = if (isActive) SabAccentSoft else SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .border(1.dp, if (isActive) SabAccent else SabBorder, MaterialTheme.shapes.small)
+                                .clickable {
+                                    profileManager.activeProfileId = profile.id
+                                    activeProfile = profile
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Column {
+                                        Text(
+                                            profile.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (isActive) SabAccentText else SabTextPrimary
+                                        )
+                                        Text(
+                                            "${profile.provider.displayName} • ${profile.model}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = SabTextMuted
+                                        )
+                                    }
+                                }
+
+                                Row {
+                                    IconButton(
+                                        onClick = {
+                                            editingProfile = profile
+                                            showEditProfileDialog = true
+                                        }
+                                    ) {
+                                        Text("✏️", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                    if (profile.id != "default") {
+                                        IconButton(
+                                            onClick = {
+                                                profileManager.deleteProfile(profile.id)
+                                                profilesList = profileManager.getProfiles()
+                                                activeProfile = profileManager.getActiveProfile()
+                                            }
+                                        ) {
+                                            Text("🗑️", style = MaterialTheme.typography.bodyMedium)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
             // Section CERVEAU
             Text(
-                "CERVEAU",
+                "CERVEAU PAR DÉFAUT",
                 style = MaterialTheme.typography.labelSmall,
                 color = SabAccentText
             )
@@ -253,4 +360,140 @@ fun SettingsScreen(
             containerColor = SabSurfaceElevated
         )
     }
+
+    if (showEditProfileDialog && editingProfile != null) {
+        EditProfileDialog(
+            profile = editingProfile!!,
+            onDismiss = { showEditProfileDialog = false },
+            onSave = { updatedProfile ->
+                profileManager.addOrUpdateProfile(updatedProfile)
+                profilesList = profileManager.getProfiles()
+                activeProfile = profileManager.getActiveProfile()
+                showEditProfileDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+fun EditProfileDialog(
+    profile: Profile,
+    onDismiss: () -> Unit,
+    onSave: (Profile) -> Unit
+) {
+    var name by remember { mutableStateOf(profile.name) }
+    var prompt by remember { mutableStateOf(profile.systemPrompt) }
+    var provider by remember { mutableStateOf(profile.provider) }
+    var model by remember { mutableStateOf(profile.model) }
+    var modelDropdownExpanded by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Éditer le profil", color = SabTextPrimary) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Nom du profil", color = SabTextMuted) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    label = { Text("Instructions système (System Prompt)", color = SabTextMuted) },
+                    modifier = Modifier.fillMaxWidth().height(100.dp),
+                    maxLines = 5
+                )
+
+                Text("Provider", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BrainProvider.entries.forEach { p ->
+                        val active = p == provider
+                        Surface(
+                            color = if (active) SabAccentSoft else SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, if (active) SabAccent else SabBorder, MaterialTheme.shapes.small)
+                                .clickable {
+                                    provider = p
+                                    model = p.getDefaultModel()
+                                }
+                        ) {
+                            Text(
+                                p.displayName,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (active) SabAccentText else SabTextSecondary
+                            )
+                        }
+                    }
+                }
+
+                Text("Modèle", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                Box {
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                            .clickable { modelDropdownExpanded = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(model, style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                            Text("▾", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                        }
+                    }
+
+                    DropdownMenu(
+                        expanded = modelDropdownExpanded,
+                        onDismissRequest = { modelDropdownExpanded = false }
+                    ) {
+                        provider.getModels().forEach { m ->
+                            DropdownMenuItem(
+                                text = { Text(m, color = if (m == model) SabAccentText else SabTextPrimary) },
+                                onClick = {
+                                    model = m
+                                    modelDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onSave(
+                        profile.copy(
+                            name = name,
+                            systemPrompt = prompt,
+                            provider = provider,
+                            model = model
+                        )
+                    )
+                }
+            ) {
+                Text("Enregistrer", color = SabAccentText)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Annuler", color = SabTextMuted)
+            }
+        },
+        containerColor = SabSurfaceElevated
+    )
 }

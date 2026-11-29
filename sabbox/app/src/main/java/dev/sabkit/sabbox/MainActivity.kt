@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
 fun MainApp() {
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
+    val profileManager = remember { ProfileManager(context) }
 
     var currentScreen by remember { mutableStateOf(Screen.CHAT) }
     val messages = remember { mutableStateListOf<Pair<String, String>>() }
@@ -54,6 +55,7 @@ fun MainApp() {
             SabboxScreen(
                 messages = messages,
                 settingsManager = settingsManager,
+                profileManager = profileManager,
                 onOpenSettings = { currentScreen = Screen.SETTINGS }
             )
         }
@@ -70,18 +72,17 @@ fun MainApp() {
 fun SabboxScreen(
     messages: MutableList<Pair<String, String>>,
     settingsManager: SettingsManager,
+    profileManager: ProfileManager,
     onOpenSettings: () -> Unit
 ) {
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
 
-    var currentProvider by remember(settingsManager.defaultProvider) {
-        mutableStateOf(settingsManager.defaultProvider)
-    }
-    var currentModel by remember(currentProvider) {
-        mutableStateOf(settingsManager.getDefaultModelFor(currentProvider))
-    }
+    var activeProfile by remember { mutableStateOf(profileManager.getActiveProfile()) }
+    var profileMenuExpanded by remember { mutableStateOf(false) }
 
+    var currentProvider by remember(activeProfile) { mutableStateOf(activeProfile.provider) }
+    var currentModel by remember(activeProfile) { mutableStateOf(activeProfile.model) }
     var chipMenuExpanded by remember { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
@@ -89,17 +90,72 @@ fun SabboxScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header with Title and Settings Gear Icon
+            // Header with Title & Profile Selector & Settings Gear Icon
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    "SABBOX",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = SabAccent
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "SABBOX",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = SabAccent
+                    )
+                    Spacer(Modifier.width(12.dp))
+
+                    // Active Profile Badge Selector
+                    Box {
+                        Surface(
+                            color = SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                                .clickable { profileMenuExpanded = true }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "${activeProfile.name} ▾",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = SabTextPrimary
+                                )
+                            }
+                        }
+
+                        DropdownMenu(
+                            expanded = profileMenuExpanded,
+                            onDismissRequest = { profileMenuExpanded = false }
+                        ) {
+                            Text(
+                                "PROFIL ACTIF",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SabTextMuted,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                            )
+                            profileManager.getProfiles().forEach { profile ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            profile.name,
+                                            color = if (profile.id == activeProfile.id) SabAccentText else SabTextPrimary
+                                        )
+                                    },
+                                    onClick = {
+                                        profileManager.activeProfileId = profile.id
+                                        activeProfile = profile
+                                        currentProvider = profile.provider
+                                        currentModel = profile.model
+                                        profileMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
                 IconButton(onClick = onOpenSettings) {
                     Text("⚙️", style = MaterialTheme.typography.titleLarge)
                 }
@@ -201,11 +257,12 @@ fun SabboxScreen(
                             if (q.isNotEmpty() && !loading) {
                                 val activeProvider = currentProvider
                                 val activeModel = currentModel
+                                val systemPrompt = activeProfile.systemPrompt
                                 messages.add("Toi" to q)
                                 input = ""
                                 loading = true
                                 scope.launch {
-                                    val answer = BrainRouter.get(activeProvider).ask(q, activeModel)
+                                    val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
                                     messages.add(activeProvider.displayName to answer)
                                     loading = false
                                 }
