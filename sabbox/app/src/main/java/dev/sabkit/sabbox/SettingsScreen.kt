@@ -4,6 +4,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,7 +15,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+
+enum class CloudProvider(val displayName: String, val iconResId: Int) {
+    GOOGLE_DRIVE("Google Drive", R.drawable.ic_google_drive),
+    ONEDRIVE("OneDrive", R.drawable.ic_onedrive),
+    PCLOUD("pCloud", R.drawable.ic_pcloud),
+    DROPBOX("Dropbox", R.drawable.ic_dropbox),
+    LOCAL_STORAGE("Stockage Local", R.drawable.ic_local_storage)
+}
 
 @Composable
 fun SettingsScreen(
@@ -317,7 +327,7 @@ fun SettingsScreen(
                         ) {
                             Column {
                                 Text("Exporter la sauvegarde", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
-                                Text("Cloud (Google Drive, OneDrive, pCloud...) ou stockage local", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                                Text("Google Drive, OneDrive, pCloud, Dropbox ou local", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
                             }
                             Text("↑", style = MaterialTheme.typography.bodyMedium, color = SabAccentText)
                         }
@@ -436,28 +446,52 @@ fun SettingsScreen(
             onDismissRequest = { showExportDialog = false },
             title = { Text("Exporter la sauvegarde", color = SabTextPrimary) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Choisissez la destination de votre sauvegarde :", color = SabTextSecondary)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Sélectionnez le stockage vers lequel exporter :", color = SabTextSecondary)
+
                     Spacer(Modifier.height(4.dp))
-                    Button(
-                        onClick = {
-                            showExportDialog = false
-                            BackupManager.shareBackupToCloud(context)
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = SabAccent, contentColor = SabOnAccent),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Partager vers le Cloud (Drive, OneDrive, pCloud...)", color = SabOnAccent)
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            showExportDialog = false
-                            val fileName = "sabbox_backup_${System.currentTimeMillis()}.sabbox"
-                            createDocumentLauncher.launch(fileName)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Enregistrer sur le téléphone", color = SabAccentText)
+
+                    CloudProvider.entries.forEach { provider ->
+                        Surface(
+                            color = SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                                .clickable {
+                                    showExportDialog = false
+                                    if (provider == CloudProvider.LOCAL_STORAGE) {
+                                        val fileName = "sabbox_backup_${System.currentTimeMillis()}.sabbox"
+                                        createDocumentLauncher.launch(fileName)
+                                    } else {
+                                        BackupManager.shareBackupToCloud(context, provider.displayName)
+                                    }
+                                }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    painter = painterResource(id = provider.iconResId),
+                                    contentDescription = provider.displayName,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                                Spacer(Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        provider.displayName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = SabTextPrimary
+                                    )
+                                    Text(
+                                        if (provider == CloudProvider.LOCAL_STORAGE) "Sauvegarde locale (.sabbox)" else "Exportation vers ${provider.displayName}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SabTextMuted
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             },

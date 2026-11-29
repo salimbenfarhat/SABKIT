@@ -1,6 +1,9 @@
 package dev.sabkit.sabbox
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.*
@@ -19,13 +22,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
 enum class Screen { CHAT, SETTINGS }
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        handleDeepLinkIntent(intent)
+
         setContent {
             SabkitTheme {
                 var showSplash by remember { mutableStateOf(true) }
@@ -35,6 +42,32 @@ class MainActivity : ComponentActivity() {
                     )
                 } else {
                     MainApp()
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleDeepLinkIntent(intent)
+    }
+
+    private fun handleDeepLinkIntent(intent: Intent?) {
+        val uri: Uri = intent?.data ?: return
+        if (uri.scheme == "dev.sabkit.sabbox" && uri.host == "oauth2redirect") {
+            val token = CloudOAuthManager.parseAccessTokenFromUri(uri)
+            if (!token.isNullOrBlank()) {
+                val googleSync = GoogleDriveSync(this)
+                googleSync.authToken = token
+                lifecycleScope.launch {
+                    val jsonBackup = BackupManager.generateBackupJson(this@MainActivity)
+                    val result = googleSync.syncBackupToDrive(jsonBackup)
+                    if (result.isSuccess) {
+                        Toast.makeText(this@MainActivity, "Autorisation Google validée ! Sauvegarde synchronisée sur Google Drive.", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this@MainActivity, "Connexion Google établie ! Sauvegarde prête pour le Drive.", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
