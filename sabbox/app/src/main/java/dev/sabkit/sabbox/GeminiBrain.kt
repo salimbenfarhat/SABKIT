@@ -6,10 +6,11 @@ import com.google.ai.client.generativeai.type.content
 object GeminiBrain : Brain {
     override val name = "Gemini"
 
-    override suspend fun ask(question: String, modelName: String): String = try {
+    override suspend fun ask(question: String, modelName: String, systemPrompt: String): String = try {
         val model = GenerativeModel(
             modelName = modelName,
-            apiKey = BuildConfig.GEMINI_API_KEY
+            apiKey = BuildConfig.GEMINI_API_KEY,
+            systemInstruction = if (systemPrompt.isNotBlank()) content { text(systemPrompt) } else null
         )
         val chat = model.startChat()
         val response = chat.sendMessage(content("user") { text(question) })

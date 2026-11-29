@@ -14,5 +14,5 @@ enum class BrainProvider(val displayName: String) {
 
 interface Brain {
     val name: String
-    suspend fun ask(question: String, modelName: String): String
+    suspend fun ask(question: String, modelName: String, systemPrompt: String = ""): String
 }
