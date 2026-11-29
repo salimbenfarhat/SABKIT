@@ -20,6 +20,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
     val profileManager = remember { ProfileManager(context) }
+    val historyManager = remember { HistoryManager(context) }
 
     var selectedProvider by remember { mutableStateOf(settingsManager.defaultProvider) }
     var selectedModel by remember {
@@ -305,7 +306,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Effacer l'historique", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                    Text("Effacer tout l'historique", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
                     Text("🗑️", style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -340,11 +341,12 @@ fun SettingsScreen(
     if (showClearConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showClearConfirmDialog = false },
-            title = { Text("Effacer l'historique ?", color = SabTextPrimary) },
-            text = { Text("Cette action supprimera tous les messages de la conversation en cours.", color = SabTextSecondary) },
+            title = { Text("Effacer tout l'historique ?", color = SabTextPrimary) },
+            text = { Text("Cette action supprimera définitivement toutes vos conversations sauvegardées.", color = SabTextSecondary) },
             confirmButton = {
                 TextButton(
                     onClick = {
+                        historyManager.clearAllHistory()
                         onClearHistoryClicked()
                         showClearConfirmDialog = false
                     }
