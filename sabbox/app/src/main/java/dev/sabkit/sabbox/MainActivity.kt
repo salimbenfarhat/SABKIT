@@ -46,23 +46,62 @@ fun MainApp() {
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
     val profileManager = remember { ProfileManager(context) }
+    val historyManager = remember { HistoryManager(context) }
 
     var currentScreen by remember { mutableStateOf(Screen.CHAT) }
-    val messages = remember { mutableStateListOf<Pair<String, String>>() }
+
+    // Active Thread State
+    var activeThread by remember {
+        mutableStateOf(historyManager.getActiveThread() ?: historyManager.createNewThread())
+    }
+
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
     when (currentScreen) {
         Screen.CHAT -> {
-            SabboxScreen(
-                messages = messages,
-                settingsManager = settingsManager,
-                profileManager = profileManager,
-                onOpenSettings = { currentScreen = Screen.SETTINGS }
-            )
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                drawerContent = {
+                    HistoryDrawerContent(
+                        historyManager = historyManager,
+                        activeThreadId = activeThread.id,
+                        onThreadSelected = { thread ->
+                            activeThread = thread
+                            historyManager.activeThreadId = thread.id
+                        },
+                        onNewThreadClicked = {
+                            val newThread = historyManager.createNewThread()
+                            activeThread = newThread
+                        },
+                        onCloseDrawer = {
+                            scope.launch { drawerState.close() }
+                        }
+                    )
+                }
+            ) {
+                SabboxScreen(
+                    activeThread = activeThread,
+                    settingsManager = settingsManager,
+                    profileManager = profileManager,
+                    historyManager = historyManager,
+                    onOpenDrawer = {
+                        scope.launch { drawerState.open() }
+                    },
+                    onOpenSettings = { currentScreen = Screen.SETTINGS },
+                    onThreadUpdated = { updatedThread ->
+                        activeThread = updatedThread
+                    }
+                )
+            }
         }
         Screen.SETTINGS -> {
             SettingsScreen(
                 onBackClicked = { currentScreen = Screen.CHAT },
-                onClearHistoryClicked = { messages.clear() }
+                onClearHistoryClicked = {
+                    val newThread = historyManager.createNewThread()
+                    activeThread = newThread
+                }
             )
         }
     }
@@ -70,10 +109,13 @@ fun MainApp() {
 
 @Composable
 fun SabboxScreen(
-    messages: MutableList<Pair<String, String>>,
+    activeThread: ChatThread,
     settingsManager: SettingsManager,
     profileManager: ProfileManager,
-    onOpenSettings: () -> Unit
+    historyManager: HistoryManager,
+    onOpenDrawer: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onThreadUpdated: (ChatThread) -> Unit
 ) {
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -90,19 +132,23 @@ fun SabboxScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header with Title & Profile Selector & Settings Gear Icon
+            // Header with Drawer Toggle, Title, Profile Selector & Settings Icon
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onOpenDrawer) {
+                        Text("☰", style = MaterialTheme.typography.titleLarge, color = SabAccent)
+                    }
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         "SABBOX",
                         style = MaterialTheme.typography.titleLarge,
                         color = SabAccent
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(10.dp))
 
                     // Active Profile Badge Selector
                     Box {
@@ -161,7 +207,18 @@ fun SabboxScreen(
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
+
+            // Active Thread Title Bar
+            Text(
+                text = activeThread.title,
+                style = MaterialTheme.typography.bodySmall,
+                color = SabTextMuted,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 4.dp)
+            )
+
+            Spacer(Modifier.height(8.dp))
 
             // Chat Messages List
             LazyColumn(
@@ -169,8 +226,8 @@ fun SabboxScreen(
                 state = listState,
                 verticalArrangement = Arrangement.Bottom
             ) {
-                items(messages) { (role, text) ->
-                    MessageBubble(role, text)
+                items(activeThread.messages) { msg ->
+                    MessageBubble(msg.role, msg.text)
                     Spacer(Modifier.height(8.dp))
                 }
 
@@ -258,12 +315,38 @@ fun SabboxScreen(
                                 val activeProvider = currentProvider
                                 val activeModel = currentModel
                                 val systemPrompt = activeProfile.systemPrompt
-                                messages.add("Toi" to q)
+
+                                val userMsg = ChatMessage(role = "Toi", text = q)
+                                val updatedMessages = activeThread.messages.toMutableList().apply { add(userMsg) }
+
+                                // Auto-title on first message
+                                val autoTitle = if (activeThread.messages.isEmpty()) {
+                                    if (q.length > 28) q.take(28) + "..." else q
+                                } else {
+                                    activeThread.title
+                                }
+
+                                var updatedThread = activeThread.copy(
+                                    title = autoTitle,
+                                    messages = updatedMessages,
+                                    updatedAt = System.currentTimeMillis()
+                                )
+                                historyManager.updateThread(updatedThread)
+                                onThreadUpdated(updatedThread)
+
                                 input = ""
                                 loading = true
                                 scope.launch {
                                     val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
-                                    messages.add(activeProvider.displayName to answer)
+                                    val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer)
+
+                                    val finalMessages = updatedThread.messages.toMutableList().apply { add(aiMsg) }
+                                    updatedThread = updatedThread.copy(
+                                        messages = finalMessages,
+                                        updatedAt = System.currentTimeMillis()
+                                    )
+                                    historyManager.updateThread(updatedThread)
+                                    onThreadUpdated(updatedThread)
                                     loading = false
                                 }
                             }
