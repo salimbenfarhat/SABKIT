@@ -114,7 +114,7 @@ object BackupManager {
         }
     }
 
-    fun shareBackupToCloud(context: Context) {
+    fun shareBackupToCloud(context: Context, providerTitle: String = "Cloud") {
         try {
             val jsonContent = generateBackupJson(context)
             val dateStr = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
@@ -140,7 +140,7 @@ object BackupManager {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
-            val chooser = Intent.createChooser(shareIntent, "Exporter la sauvegarde (Google Drive, OneDrive, pCloud...)")
+            val chooser = Intent.createChooser(shareIntent, "Exporter vers $providerTitle")
             chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(chooser)
         } catch (_: Exception) {}
