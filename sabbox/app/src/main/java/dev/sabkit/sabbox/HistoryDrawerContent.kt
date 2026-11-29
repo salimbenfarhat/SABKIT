@@ -1,6 +1,5 @@
 package dev.sabkit.sabbox
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,6 +17,8 @@ import java.util.*
 fun HistoryDrawerContent(
     historyManager: HistoryManager,
     activeThreadId: String?,
+    isIncognitoActive: Boolean,
+    onIncognitoToggled: (Boolean) -> Unit,
     onThreadSelected: (ChatThread) -> Unit,
     onNewThreadClicked: () -> Unit,
     onCloseDrawer: () -> Unit
@@ -57,8 +58,46 @@ fun HistoryDrawerContent(
                     style = MaterialTheme.typography.titleMedium,
                     color = SabAccent
                 )
-                IconButton(onClick = onCloseDrawer) {
-                    Text("✕", style = MaterialTheme.typography.titleMedium, color = SabTextMuted)
+                TextButton(onClick = onCloseDrawer) {
+                    Text("Fermer", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            // Incognito Mode Switch Surface
+            Surface(
+                color = if (isIncognitoActive) SabAccentSoft else SabSurfaceElevated,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, if (isIncognitoActive) SabAccent else SabBorder, MaterialTheme.shapes.small)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Mode Incognito",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (isIncognitoActive) SabAccentText else SabTextPrimary
+                    )
+                    Switch(
+                        checked = isIncognitoActive,
+                        onCheckedChange = {
+                            onIncognitoToggled(it)
+                            onCloseDrawer()
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = SabOnAccent,
+                            checkedTrackColor = SabAccent,
+                            uncheckedThumbColor = SabTextMuted,
+                            uncheckedTrackColor = SabSurfaceElevated
+                        )
+                    )
                 }
             }
 
@@ -67,6 +106,9 @@ fun HistoryDrawerContent(
             // New Conversation Button
             Button(
                 onClick = {
+                    if (isIncognitoActive) {
+                        onIncognitoToggled(false)
+                    }
                     onNewThreadClicked()
                     threadsList = historyManager.getThreads()
                     onCloseDrawer()
@@ -107,7 +149,7 @@ fun HistoryDrawerContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(filteredThreads, key = { it.id }) { thread ->
-                    val isActive = thread.id == activeThreadId
+                    val isActive = thread.id == activeThreadId && !isIncognitoActive
                     val dateFormatted = remember(thread.updatedAt) {
                         SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(thread.updatedAt))
                     }
@@ -119,6 +161,9 @@ fun HistoryDrawerContent(
                             .fillMaxWidth()
                             .border(1.dp, if (isActive) SabAccent else SabBorder, MaterialTheme.shapes.small)
                             .clickable {
+                                if (isIncognitoActive) {
+                                    onIncognitoToggled(false)
+                                }
                                 onThreadSelected(thread)
                                 onCloseDrawer()
                             }
@@ -143,23 +188,23 @@ fun HistoryDrawerContent(
                             }
 
                             Row {
-                                IconButton(
+                                TextButton(
                                     onClick = {
                                         renamingThread = thread
                                         showRenameDialog = true
                                     },
-                                    modifier = Modifier.size(32.dp)
+                                    contentPadding = PaddingValues(horizontal = 4.dp)
                                 ) {
-                                    Text("✏️", style = MaterialTheme.typography.bodySmall)
+                                    Text("Éditer", style = MaterialTheme.typography.bodySmall, color = SabTextSecondary)
                                 }
-                                IconButton(
+                                TextButton(
                                     onClick = {
                                         historyManager.deleteThread(thread.id)
                                         threadsList = historyManager.getThreads()
                                     },
-                                    modifier = Modifier.size(32.dp)
+                                    contentPadding = PaddingValues(horizontal = 4.dp)
                                 ) {
-                                    Text("🗑️", style = MaterialTheme.typography.bodySmall)
+                                    Text("Supprimer", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
                                 }
                             }
                         }

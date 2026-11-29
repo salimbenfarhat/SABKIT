@@ -51,8 +51,8 @@ fun SettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                IconButton(onClick = onBackClicked) {
-                    Text("←", style = MaterialTheme.typography.titleLarge, color = SabAccent)
+                TextButton(onClick = onBackClicked) {
+                    Text("← Retour", style = MaterialTheme.typography.titleMedium, color = SabAccent)
                 }
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -117,42 +117,39 @@ fun SettingsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Column {
-                                        Text(
-                                            profile.name,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = if (isActive) SabAccentText else SabTextPrimary
-                                        )
-                                        Text(
-                                            "${profile.provider.displayName} • ${profile.model}",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = SabTextMuted
-                                        )
-                                    }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        profile.name,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = if (isActive) SabAccentText else SabTextPrimary
+                                    )
+                                    Text(
+                                        "${profile.provider.displayName} • ${profile.model}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SabTextMuted
+                                    )
                                 }
 
                                 Row {
-                                    IconButton(
+                                    TextButton(
                                         onClick = {
                                             editingProfile = profile
                                             showEditProfileDialog = true
-                                        }
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 4.dp)
                                     ) {
-                                        Text("✏️", style = MaterialTheme.typography.bodyMedium)
+                                        Text("Éditer", style = MaterialTheme.typography.bodySmall, color = SabTextSecondary)
                                     }
                                     if (profile.id != "default") {
-                                        IconButton(
+                                        TextButton(
                                             onClick = {
                                                 profileManager.deleteProfile(profile.id)
                                                 profilesList = profileManager.getProfiles()
                                                 activeProfile = profileManager.getActiveProfile()
-                                            }
+                                            },
+                                            contentPadding = PaddingValues(horizontal = 4.dp)
                                         ) {
-                                            Text("🗑️", style = MaterialTheme.typography.bodyMedium)
+                                            Text("Supprimer", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
                                         }
                                     }
                                 }
@@ -307,7 +304,7 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Effacer tout l'historique", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
-                    Text("🗑️", style = MaterialTheme.typography.bodyMedium)
+                    Text("Effacer", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
                 }
             }
 

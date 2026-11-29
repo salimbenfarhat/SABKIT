@@ -55,6 +55,9 @@ fun MainApp() {
         mutableStateOf(historyManager.getActiveThread() ?: historyManager.createNewThread())
     }
 
+    var isIncognitoMode by remember { mutableStateOf(false) }
+    val incognitoMessages = remember { mutableStateListOf<ChatMessage>() }
+
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -66,11 +69,20 @@ fun MainApp() {
                     HistoryDrawerContent(
                         historyManager = historyManager,
                         activeThreadId = activeThread.id,
+                        isIncognitoActive = isIncognitoMode,
+                        onIncognitoToggled = { active ->
+                            isIncognitoMode = active
+                            if (active) {
+                                incognitoMessages.clear()
+                            }
+                        },
                         onThreadSelected = { thread ->
+                            isIncognitoMode = false
                             activeThread = thread
                             historyManager.activeThreadId = thread.id
                         },
                         onNewThreadClicked = {
+                            isIncognitoMode = false
                             val newThread = historyManager.createNewThread()
                             activeThread = newThread
                         },
@@ -82,9 +94,14 @@ fun MainApp() {
             ) {
                 SabboxScreen(
                     activeThread = activeThread,
-                    settingsManager = settingsManager,
+                    isIncognitoMode = isIncognitoMode,
+                    incognitoMessages = incognitoMessages,
                     profileManager = profileManager,
                     historyManager = historyManager,
+                    onToggleIncognito = { active ->
+                        isIncognitoMode = active
+                        if (active) incognitoMessages.clear()
+                    },
                     onOpenDrawer = {
                         scope.launch { drawerState.open() }
                     },
@@ -101,6 +118,7 @@ fun MainApp() {
                 onClearHistoryClicked = {
                     val newThread = historyManager.createNewThread()
                     activeThread = newThread
+                    incognitoMessages.clear()
                 }
             )
         }
@@ -110,9 +128,11 @@ fun MainApp() {
 @Composable
 fun SabboxScreen(
     activeThread: ChatThread,
-    settingsManager: SettingsManager,
+    isIncognitoMode: Boolean,
+    incognitoMessages: MutableList<ChatMessage>,
     profileManager: ProfileManager,
     historyManager: HistoryManager,
+    onToggleIncognito: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit,
     onThreadUpdated: (ChatThread) -> Unit
@@ -130,17 +150,19 @@ fun SabboxScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
+    val currentMessages = if (isIncognitoMode) incognitoMessages else activeThread.messages
+
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header with Drawer Toggle, Title, Profile Selector & Settings Icon
+            // Header with Drawer Toggle, Title, Incognito Badge / Profile Selector & Settings Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onOpenDrawer) {
-                        Text("☰", style = MaterialTheme.typography.titleLarge, color = SabAccent)
+                    TextButton(onClick = onOpenDrawer, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                        Text("Menu", style = MaterialTheme.typography.titleMedium, color = SabAccent)
                     }
                     Spacer(Modifier.width(4.dp))
                     Text(
@@ -148,75 +170,102 @@ fun SabboxScreen(
                         style = MaterialTheme.typography.titleLarge,
                         color = SabAccent
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
 
-                    // Active Profile Badge Selector
-                    Box {
+                    if (isIncognitoMode) {
+                        // Incognito Badge
                         Surface(
-                            color = SabSurfaceElevated,
+                            color = SabAccentSoft,
                             shape = MaterialTheme.shapes.small,
                             modifier = Modifier
-                                .border(1.dp, SabBorder, MaterialTheme.shapes.small)
-                                .clickable { profileMenuExpanded = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    "${activeProfile.name} ▾",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = SabTextPrimary
-                                )
-                            }
-                        }
-
-                        DropdownMenu(
-                            expanded = profileMenuExpanded,
-                            onDismissRequest = { profileMenuExpanded = false }
+                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                                .clickable { onToggleIncognito(false) }
                         ) {
                             Text(
-                                "PROFIL ACTIF",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SabTextMuted,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                "INCOGNITO ✕",
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SabAccentText
                             )
-                            profileManager.getProfiles().forEach { profile ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            profile.name,
-                                            color = if (profile.id == activeProfile.id) SabAccentText else SabTextPrimary
-                                        )
-                                    },
-                                    onClick = {
-                                        profileManager.activeProfileId = profile.id
-                                        activeProfile = profile
-                                        currentProvider = profile.provider
-                                        currentModel = profile.model
-                                        profileMenuExpanded = false
-                                    }
+                        }
+                    } else {
+                        // Active Profile Badge Selector
+                        Box {
+                            Surface(
+                                color = SabSurfaceElevated,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier
+                                    .border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                                    .clickable { profileMenuExpanded = true }
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "${activeProfile.name} ▾",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SabTextPrimary
+                                    )
+                                }
+                            }
+
+                            DropdownMenu(
+                                expanded = profileMenuExpanded,
+                                onDismissRequest = { profileMenuExpanded = false }
+                            ) {
+                                Text(
+                                    "PROFIL ACTIF",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = SabTextMuted,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                                 )
+                                profileManager.getProfiles().forEach { profile ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                profile.name,
+                                                color = if (profile.id == activeProfile.id) SabAccentText else SabTextPrimary
+                                            )
+                                        },
+                                        onClick = {
+                                            profileManager.activeProfileId = profile.id
+                                            activeProfile = profile
+                                            currentProvider = profile.provider
+                                            currentModel = profile.model
+                                            profileMenuExpanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
-                IconButton(onClick = onOpenSettings) {
-                    Text("⚙️", style = MaterialTheme.typography.titleLarge)
+                TextButton(onClick = onOpenSettings, contentPadding = PaddingValues(horizontal = 4.dp)) {
+                    Text("Paramètres", style = MaterialTheme.typography.bodyMedium, color = SabTextSecondary)
                 }
             }
 
             Spacer(Modifier.height(8.dp))
 
-            // Active Thread Title Bar
-            Text(
-                text = activeThread.title,
-                style = MaterialTheme.typography.bodySmall,
-                color = SabTextMuted,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 4.dp)
-            )
+            // Sub-header title / Incognito Notice
+            if (isIncognitoMode) {
+                Text(
+                    text = "Mode éphémère — Aucun historique sauvegardé",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SabAccentText,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            } else {
+                Text(
+                    text = activeThread.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SabTextMuted,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
 
             Spacer(Modifier.height(8.dp))
 
@@ -226,7 +275,7 @@ fun SabboxScreen(
                 state = listState,
                 verticalArrangement = Arrangement.Bottom
             ) {
-                items(activeThread.messages) { msg ->
+                items(currentMessages) { msg ->
                     MessageBubble(msg.role, msg.text)
                     Spacer(Modifier.height(8.dp))
                 }
@@ -317,37 +366,48 @@ fun SabboxScreen(
                                 val systemPrompt = activeProfile.systemPrompt
 
                                 val userMsg = ChatMessage(role = "Toi", text = q)
-                                val updatedMessages = activeThread.messages.toMutableList().apply { add(userMsg) }
 
-                                // Auto-title on first message
-                                val autoTitle = if (activeThread.messages.isEmpty()) {
-                                    if (q.length > 28) q.take(28) + "..." else q
+                                if (isIncognitoMode) {
+                                    incognitoMessages.add(userMsg)
+                                    input = ""
+                                    loading = true
+                                    scope.launch {
+                                        val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
+                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer)
+                                        incognitoMessages.add(aiMsg)
+                                        loading = false
+                                    }
                                 } else {
-                                    activeThread.title
-                                }
+                                    val updatedMessages = activeThread.messages.toMutableList().apply { add(userMsg) }
+                                    val autoTitle = if (activeThread.messages.isEmpty()) {
+                                        if (q.length > 28) q.take(28) + "..." else q
+                                    } else {
+                                        activeThread.title
+                                    }
 
-                                var updatedThread = activeThread.copy(
-                                    title = autoTitle,
-                                    messages = updatedMessages,
-                                    updatedAt = System.currentTimeMillis()
-                                )
-                                historyManager.updateThread(updatedThread)
-                                onThreadUpdated(updatedThread)
-
-                                input = ""
-                                loading = true
-                                scope.launch {
-                                    val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
-                                    val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer)
-
-                                    val finalMessages = updatedThread.messages.toMutableList().apply { add(aiMsg) }
-                                    updatedThread = updatedThread.copy(
-                                        messages = finalMessages,
+                                    var updatedThread = activeThread.copy(
+                                        title = autoTitle,
+                                        messages = updatedMessages,
                                         updatedAt = System.currentTimeMillis()
                                     )
                                     historyManager.updateThread(updatedThread)
                                     onThreadUpdated(updatedThread)
-                                    loading = false
+
+                                    input = ""
+                                    loading = true
+                                    scope.launch {
+                                        val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
+                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer)
+
+                                        val finalMessages = updatedThread.messages.toMutableList().apply { add(aiMsg) }
+                                        updatedThread = updatedThread.copy(
+                                            messages = finalMessages,
+                                            updatedAt = System.currentTimeMillis()
+                                        )
+                                        historyManager.updateThread(updatedThread)
+                                        onThreadUpdated(updatedThread)
+                                        loading = false
+                                    }
                                 }
                             }
                         },
