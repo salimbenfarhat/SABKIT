@@ -154,15 +154,15 @@ fun SabboxScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header with Drawer Toggle, Title, Incognito Badge / Profile Selector & Settings Button
+            // Header with Drawer Toggle, Title, Incognito Badge / Profile Selector & Settings Icon
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onOpenDrawer, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                        Text("Menu", style = MaterialTheme.typography.titleMedium, color = SabAccent)
+                    IconButton(onClick = onOpenDrawer) {
+                        Text("☰", style = MaterialTheme.typography.titleLarge, color = SabAccent)
                     }
                     Spacer(Modifier.width(4.dp))
                     Text(
@@ -242,8 +242,8 @@ fun SabboxScreen(
                     }
                 }
 
-                TextButton(onClick = onOpenSettings, contentPadding = PaddingValues(horizontal = 4.dp)) {
-                    Text("Paramètres", style = MaterialTheme.typography.bodyMedium, color = SabTextSecondary)
+                IconButton(onClick = onOpenSettings) {
+                    Text("⚙️", style = MaterialTheme.typography.titleLarge)
                 }
             }
 
