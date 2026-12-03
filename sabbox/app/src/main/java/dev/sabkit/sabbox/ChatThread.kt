@@ -7,22 +7,36 @@ data class ChatMessage(
     val id: String = "msg_${System.currentTimeMillis()}_${(0..999).random()}",
     val role: String,
     val text: String,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val sources: List<String> = emptyList() // Liste des noms de fichiers sources (pour l'Issue #31)
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         put("role", role)
         put("text", text)
         put("timestamp", timestamp)
+        val sourceArray = JSONArray()
+        sources.forEach { sourceArray.put(it) }
+        put("sources", sourceArray)
     }
 
     companion object {
-        fun fromJson(json: JSONObject): ChatMessage = ChatMessage(
-            id = json.optString("id", "msg_${System.currentTimeMillis()}"),
-            role = json.optString("role", "Toi"),
-            text = json.optString("text", ""),
-            timestamp = json.optLong("timestamp", System.currentTimeMillis())
-        )
+        fun fromJson(json: JSONObject): ChatMessage {
+            val sourceArray = json.optJSONArray("sources")
+            val sourceList = mutableListOf<String>()
+            if (sourceArray != null) {
+                for (i in 0 until sourceArray.length()) {
+                    sourceList.add(sourceArray.getString(i))
+                }
+            }
+            return ChatMessage(
+                id = json.optString("id", "msg_${System.currentTimeMillis()}"),
+                role = json.optString("role", "Toi"),
+                text = json.optString("text", ""),
+                timestamp = json.optLong("timestamp", System.currentTimeMillis()),
+                sources = sourceList
+            )
+        }
     }
 }
 

@@ -88,4 +88,33 @@ class SabBrainReader(private val context: Context) {
         val docs = loadAllDocuments().filter { it.type == SabBrainDocType.RACINE }
         return docs.joinToString("\n\n") { "--- [RACINE: ${it.fileName}] ---\n${it.content}" }
     }
+
+    fun saveDocument(fileName: String, type: SabBrainDocType, content: String): SabBrainDocument {
+        val brainDir = getBrainDirectory()
+        val folderName = when (type) {
+            SabBrainDocType.RACINE -> "racine"
+            SabBrainDocType.SAVOIR -> "savoir"
+            SabBrainDocType.MILIEU -> "milieu"
+        }
+        val folder = File(brainDir, folderName)
+        if (!folder.exists()) folder.mkdirs()
+
+        // S'assurer que le nom du fichier finit bien par .md
+        val safeFileName = if (fileName.endsWith(".md") || fileName.endsWith(".markdown")) {
+            fileName
+        } else {
+            "$fileName.md"
+        }
+
+        val file = File(folder, safeFileName)
+        file.writeText(content)
+
+        return SabBrainDocument(
+            fileName = file.name,
+            relativePath = file.relativeTo(brainDir).path,
+            type = type,
+            content = content,
+            lastModified = file.lastModified()
+        )
+    }
 }

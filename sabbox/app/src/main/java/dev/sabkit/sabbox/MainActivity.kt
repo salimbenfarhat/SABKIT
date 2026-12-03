@@ -309,7 +309,7 @@ fun SabboxScreen(
                 verticalArrangement = Arrangement.Bottom
             ) {
                 items(currentMessages) { msg ->
-                    MessageBubble(msg.role, msg.text)
+                    MessageBubble(msg.role, msg.text, msg.sources)
                     Spacer(Modifier.height(8.dp))
                 }
 
@@ -390,6 +390,8 @@ fun SabboxScreen(
                         shape = MaterialTheme.shapes.small
                     )
                     Spacer(Modifier.width(8.dp))
+                    // Pass Context properly
+                    val context = LocalContext.current
                     Button(
                         onClick = {
                             val q = input.trim()
@@ -405,8 +407,8 @@ fun SabboxScreen(
                                     input = ""
                                     loading = true
                                     scope.launch {
-                                        val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
-                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer)
+                                        val (answer, sources) = BrainRouter.askWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
+                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer, sources = sources)
                                         incognitoMessages.add(aiMsg)
                                         loading = false
                                     }
@@ -429,8 +431,8 @@ fun SabboxScreen(
                                     input = ""
                                     loading = true
                                     scope.launch {
-                                        val answer = BrainRouter.get(activeProvider).ask(q, activeModel, systemPrompt)
-                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer)
+                                        val (answer, sources) = BrainRouter.askWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
+                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer, sources = sources)
 
                                         val finalMessages = updatedThread.messages.toMutableList().apply { add(aiMsg) }
                                         updatedThread = updatedThread.copy(
@@ -460,7 +462,7 @@ fun SabboxScreen(
 }
 
 @Composable
-fun MessageBubble(role: String, text: String) {
+fun MessageBubble(role: String, text: String, sources: List<String> = emptyList()) {
     val isMe = role == "Toi"
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -482,6 +484,37 @@ fun MessageBubble(role: String, text: String) {
                     text = text,
                     textColor = if (isMe) SabOnAccent else SabTextPrimary
                 )
+                
+                if (sources.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    HorizontalDivider(color = SabBorder, thickness = 0.5.dp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "📚 Sources utilisées :",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = SabTextMuted
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        sources.forEach { source ->
+                            Surface(
+                                color = SabSurface,
+                                shape = MaterialTheme.shapes.small,
+                                modifier = Modifier.border(1.dp, SabBorder, MaterialTheme.shapes.small)
+                            ) {
+                                Text(
+                                    source,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = SabAccentText,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
