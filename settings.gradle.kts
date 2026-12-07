@@ -33,4 +33,8 @@ project(":sabprompter").projectDir = file("sabprompter/app")
 include(":sabnotes")
 project(":sabnotes").projectDir = file("sabnotes/app")
 
+include(":sabhome")
+project(":sabhome").projectDir = file("sabhome/app")
+
+
 

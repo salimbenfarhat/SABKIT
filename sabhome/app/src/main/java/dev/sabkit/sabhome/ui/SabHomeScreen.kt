@@ -1,0 +1,486 @@
+package dev.sabkit.sabhome.ui
+
+import android.content.Intent
+import android.provider.Settings
+import android.widget.Toast
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.NoteAdd
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
+import dev.sabkit.sabhome.R
+import dev.sabkit.sabhome.SabAccent
+import dev.sabkit.sabhome.SabAccentSoft
+import dev.sabkit.sabhome.SabAccentText
+import dev.sabkit.sabhome.SabBg
+import dev.sabkit.sabhome.SabBorder
+import dev.sabkit.sabhome.SabBorderControl
+import dev.sabkit.sabhome.SabOnAccent
+import dev.sabkit.sabhome.SabSurface
+import dev.sabkit.sabhome.SabSurfaceElevated
+import dev.sabkit.sabhome.SabTextMuted
+import dev.sabkit.sabhome.SabTextPrimary
+import dev.sabkit.sabhome.SabTextSecondary
+import dev.sabkit.sabhome.helper.AppHelper
+import dev.sabkit.sabhome.helper.AppInfo
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SabHomeScreen() {
+    val context = LocalContext.current
+    var installedApps by remember { mutableStateOf(emptyList<AppInfo>()) }
+    var searchQuery by remember { mutableStateOf("") }
+    var currentTimeString by remember { mutableStateOf("") }
+    var currentDateString by remember { mutableStateOf("") }
+
+    val filteredApps = remember(installedApps, searchQuery) {
+        if (searchQuery.isBlank()) {
+            installedApps
+        } else {
+            installedApps.filter { it.label.contains(searchQuery, ignoreCase = true) }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        installedApps = AppHelper.getInstalledApps(context)
+        val timeFormat = SimpleDateFormat("HH:mm", Locale.FRANCE)
+        val dateFormat = SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE)
+        while (true) {
+            val now = Date()
+            currentTimeString = timeFormat.format(now)
+            currentDateString = dateFormat.format(now).replaceFirstChar { it.uppercase() }
+            delay(1000L)
+        }
+    }
+
+    Scaffold(
+        containerColor = SabBg
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Official SABLAB Logo & Digital Clock Hero Section
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(SabSurfaceElevated)
+                    .border(1.dp, SabAccent.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.logo_sablab_white_on_transparent),
+                    contentDescription = "Logo SABLAB",
+                    modifier = Modifier.height(36.dp)
+                )
+
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = currentTimeString.ifEmpty { "--:--" },
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = SabAccent
+                    )
+                )
+
+                Text(
+                    text = currentDateString,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = SabTextSecondary,
+                        fontSize = 14.sp
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Section 1: SABKIT Core Applications Showcase
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "APPLICATION SABKIT",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = SabAccentText,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.2.sp
+                    )
+                )
+
+                Text(
+                    text = "Souverain & Modulaire",
+                    style = MaterialTheme.typography.bodySmall.copy(color = SabTextMuted)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Grid of the 4 SABKIT Apps
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SabkitAppCard(
+                        title = "SABBOX",
+                        subtitle = "Chatbox & Orchestrateur IA",
+                        icon = Icons.Default.SmartToy,
+                        modifier = Modifier.weight(1f),
+                        onLaunch = { AppHelper.launchSabkitApp(context, "sabbox") }
+                    )
+                    SabkitAppCard(
+                        title = "SABBRAIN",
+                        subtitle = "Second Cerveau Markdown",
+                        icon = Icons.Default.Psychology,
+                        modifier = Modifier.weight(1f),
+                        onLaunch = { AppHelper.launchSabkitApp(context, "sabbrain") }
+                    )
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SabkitAppCard(
+                        title = "SABPROMPTER",
+                        subtitle = "Téléprompteur Vidéo 1080p",
+                        icon = Icons.Default.Videocam,
+                        modifier = Modifier.weight(1f),
+                        onLaunch = { AppHelper.launchSabkitApp(context, "sabprompter") }
+                    )
+                    SabkitAppCard(
+                        title = "SABNOTES",
+                        subtitle = "Capture & Dictée Vocale 🎙️",
+                        icon = Icons.Default.NoteAdd,
+                        modifier = Modifier.weight(1f),
+                        onLaunch = { AppHelper.launchSabkitApp(context, "sabnotes") }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section 2: Default Launcher Setting Action Button
+            Button(
+                onClick = {
+                    val intent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    try {
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Ouvrez les Paramètres Android > Applications par défaut pour choisir SABHOME.", Toast.LENGTH_LONG).show()
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SabAccentSoft,
+                    contentColor = SabAccentText
+                ),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, SabAccent, RoundedCornerShape(10.dp))
+                    .height(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Home,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Définir SABHOME comme Écran d'Accueil",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section 3: Android App Drawer Header & Search Bar
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Apps,
+                        contentDescription = null,
+                        tint = SabAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "TIROIR D'APPLICATIONS",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = SabAccentText,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.2.sp
+                        )
+                    )
+                }
+
+                Text(
+                    text = "${filteredApps.size} appli(s)",
+                    style = MaterialTheme.typography.bodySmall.copy(color = SabTextMuted)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Rechercher une application...", color = SabTextMuted) },
+                singleLine = true,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = SabTextMuted
+                    )
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = SabAccent,
+                    unfocusedBorderColor = SabBorderControl,
+                    focusedTextColor = SabTextPrimary,
+                    unfocusedTextColor = SabTextPrimary
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Installed Apps Grid List
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                filteredApps.chunked(4).forEach { rowApps ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowApps.forEach { app ->
+                            AppIconGridItem(
+                                app = app,
+                                modifier = Modifier.weight(1f),
+                                onClick = { AppHelper.launchApp(context, app.packageName) }
+                            )
+                        }
+                        // Fill empty column space if last row has less than 4 items
+                        repeat(4 - rowApps.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(40.dp))
+        }
+    }
+}
+
+@Composable
+fun SabkitAppCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+    onLaunch: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = SabSurface),
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier
+            .border(1.dp, SabAccent.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+            .clickable { onLaunch() }
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(SabAccent.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = SabAccent,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = SabTextPrimary,
+                    fontSize = 16.sp
+                )
+            )
+
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = SabTextMuted,
+                    fontSize = 11.sp
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Ouvrir",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = SabAccentText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = SabAccentText,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AppIconGridItem(
+    app: AppInfo,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val bitmap = remember(app.icon) { app.icon?.toBitmap(48, 48) }
+
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(SabSurfaceElevated.copy(alpha = 0.6f))
+            .clickable { onClick() }
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = app.label,
+                modifier = Modifier.size(40.dp)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(SabSurface),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = app.label.take(1).uppercase(),
+                    color = SabAccentText,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Text(
+            text = app.label,
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontSize = 11.sp,
+                color = SabTextSecondary,
+                textAlign = TextAlign.Center
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
