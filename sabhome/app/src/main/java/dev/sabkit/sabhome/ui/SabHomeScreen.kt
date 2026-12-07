@@ -141,6 +141,8 @@ fun SabHomeScreen() {
 
     LaunchedEffect(Unit) {
         installedApps = AppHelper.getInstalledApps(context)
+        AppHelper.applySablabWallpaperToLockScreen(context)
+
         val timeFormat = SimpleDateFormat("HH:mm", Locale.FRANCE)
         val dateFormat = SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE)
         while (true) {
@@ -150,6 +152,7 @@ fun SabHomeScreen() {
             delay(1000L)
         }
     }
+
 
     SabHomeWallpaperBackground {
         when (currentScreen) {
