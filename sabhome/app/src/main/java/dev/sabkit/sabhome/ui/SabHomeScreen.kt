@@ -408,8 +408,7 @@ fun HomeMainLayout(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 32.dp, top = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(bottom = 32.dp, top = 24.dp)
             ) {
                 // Button to open All Apps Page
                 Button(
@@ -437,68 +436,8 @@ fun HomeMainLayout(
                         )
                     )
                 }
-
-                // Apply Wallpaper to System & Lock Screen Button
-                OutlinedButton(
-                    onClick = {
-                        val success = AppHelper.applySablabWallpaperToLockScreen(context)
-                        if (success) {
-                            Toast.makeText(context, "Fond d'écran SABLAB appliqué à l'écran de verrouillage et au système !", Toast.LENGTH_LONG).show()
-                        } else {
-                            Toast.makeText(context, "Erreur lors de l'application du fond d'écran.", Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Wallpaper,
-                        contentDescription = null,
-                        tint = SabAccentText,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Appliquer ce Fond d'Écran sur le Verrouillage",
-                        color = SabTextPrimary,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
-
-                // Section 2: Default Launcher Setting Action Button
-                OutlinedButton(
-                    onClick = {
-                        val intent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                        try {
-                            context.startActivity(intent)
-                        } catch (e: Exception) {
-                            Toast.makeText(context, "Ouvrez les Paramètres Android > Applications par défaut pour choisir SABHOME.", Toast.LENGTH_LONG).show()
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Home,
-                        contentDescription = null,
-                        tint = SabAccentText,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Activer SABHOME comme Écran d'Accueil",
-                        color = SabTextPrimary,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
-
             }
+
         }
     }
 }
