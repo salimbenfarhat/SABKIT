@@ -41,7 +41,9 @@ import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.Button
+
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -98,6 +100,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+import androidx.compose.ui.layout.ContentScale
+
 enum class LauncherScreen { LOCK, HOME, ALL_APPS }
 
 @Composable
@@ -107,22 +111,16 @@ fun SabHomeWallpaperBackground(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(SabBg)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(400.dp)
-                .background(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            SabAccent.copy(alpha = 0.3f),
-                            Color.Transparent
-                        )
-                    )
-                )
+        Image(
+            painter = painterResource(id = R.drawable.sabhome_wallpaper),
+            contentDescription = "Fond d'écran SABHOME",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
         )
         content()
     }
 }
+
 
 @Composable
 fun SabHomeScreen() {
@@ -437,6 +435,35 @@ fun HomeMainLayout(
                     )
                 }
 
+                // Apply Wallpaper to System & Lock Screen Button
+                OutlinedButton(
+                    onClick = {
+                        val success = AppHelper.applySablabWallpaperToLockScreen(context)
+                        if (success) {
+                            Toast.makeText(context, "Fond d'écran SABLAB appliqué à l'écran de verrouillage et au système !", Toast.LENGTH_LONG).show()
+                        } else {
+                            Toast.makeText(context, "Erreur lors de l'application du fond d'écran.", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Wallpaper,
+                        contentDescription = null,
+                        tint = SabAccentText,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Appliquer ce Fond d'Écran sur le Verrouillage",
+                        color = SabTextPrimary,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+
                 // Section 2: Default Launcher Setting Action Button
                 OutlinedButton(
                     onClick = {
@@ -467,6 +494,7 @@ fun HomeMainLayout(
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                     )
                 }
+
             }
         }
     }

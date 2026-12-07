@@ -1,9 +1,13 @@
 package dev.sabkit.sabhome.helper
 
+import android.app.WallpaperManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.widget.Toast
+import dev.sabkit.sabhome.R
 
 data class AppInfo(
     val packageName: String,
@@ -29,7 +33,6 @@ object AppHelper {
             val label = info.loadLabel(pm).toString()
             val icon = info.loadIcon(pm)
 
-            // Exclude SABHOME itself from list of third-party apps if desired
             if (pkg != context.packageName) {
                 appList.add(
                     AppInfo(
@@ -64,5 +67,24 @@ object AppHelper {
             else -> "dev.sabkit.sabbox"
         }
         launchApp(context, pkg)
+    }
+
+    fun applySablabWallpaperToLockScreen(context: Context): Boolean {
+        return try {
+            val wallpaperManager = WallpaperManager.getInstance(context)
+            val bitmap = BitmapFactory.decodeResource(
+                context.resources,
+                R.drawable.sabhome_wallpaper
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                wallpaperManager.setBitmap(bitmap, null, true, WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM)
+            } else {
+                wallpaperManager.setBitmap(bitmap)
+            }
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
 }
