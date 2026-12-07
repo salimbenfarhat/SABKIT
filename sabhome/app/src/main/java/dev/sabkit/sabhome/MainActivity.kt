@@ -2,6 +2,7 @@ package dev.sabkit.sabhome
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,14 @@ import dev.sabkit.sabhome.ui.SplashScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Disable back gesture on Home Launcher so pressing Back stays on Home
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Stay on Launcher
+            }
+        })
+
         setContent {
             SabkitTheme {
                 Surface(
