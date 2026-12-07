@@ -22,6 +22,7 @@ import dev.sabkit.sabprompter.data.ScriptRepository
 import dev.sabkit.sabprompter.ui.PermissionHandler
 import dev.sabkit.sabprompter.ui.RecordingHistoryScreen
 import dev.sabkit.sabprompter.ui.ScriptListScreen
+import dev.sabkit.sabprompter.ui.SplashScreen
 import dev.sabkit.sabprompter.ui.TeleprompterScreen
 import dev.sabkit.sabprompter.ui.VideoShareDialog
 
@@ -54,12 +55,19 @@ class MainActivity : ComponentActivity() {
                         .background(SabBg),
                     color = SabBg
                 ) {
-                    PermissionHandler {
-                        SabPrompterApp(
-                            scriptRepository = scriptRepository,
-                            recordingRepository = recordingRepository,
-                            initialImportedScript = importedScriptState.value
+                    var showSplash by remember { mutableStateOf(true) }
+                    if (showSplash) {
+                        SplashScreen(
+                            onSplashFinished = { showSplash = false }
                         )
+                    } else {
+                        PermissionHandler {
+                            SabPrompterApp(
+                                scriptRepository = scriptRepository,
+                                recordingRepository = recordingRepository,
+                                initialImportedScript = importedScriptState.value
+                            )
+                        }
                     }
                 }
             }

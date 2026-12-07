@@ -8,11 +8,16 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.sabkit.sabnotes.data.RawNote
 import dev.sabkit.sabnotes.data.SabNotesRepository
 import dev.sabkit.sabnotes.ui.PermissionHandler
 import dev.sabkit.sabnotes.ui.SabNotesScreen
+import dev.sabkit.sabnotes.ui.SplashScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -32,8 +37,15 @@ class MainActivity : ComponentActivity() {
                         .background(SabBg),
                     color = SabBg
                 ) {
-                    PermissionHandler {
-                        SabNotesScreen(repository = repository)
+                    var showSplash by remember { mutableStateOf(true) }
+                    if (showSplash) {
+                        SplashScreen(
+                            onSplashFinished = { showSplash = false }
+                        )
+                    } else {
+                        PermissionHandler {
+                            SabNotesScreen(repository = repository)
+                        }
                     }
                 }
             }
