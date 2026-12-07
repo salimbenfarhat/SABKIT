@@ -3,10 +3,14 @@ package dev.sabkit.sabhome.ui
 import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +33,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
@@ -63,6 +69,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -91,7 +98,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class LauncherScreen { HOME, ALL_APPS }
+enum class LauncherScreen { LOCK, HOME, ALL_APPS }
 
 @Composable
 fun SabHomeWallpaperBackground(content: @Composable () -> Unit) {
@@ -103,11 +110,11 @@ fun SabHomeWallpaperBackground(content: @Composable () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(350.dp)
+                .height(400.dp)
                 .background(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            SabAccent.copy(alpha = 0.25f),
+                            SabAccent.copy(alpha = 0.3f),
                             Color.Transparent
                         )
                     )
@@ -148,12 +155,20 @@ fun SabHomeScreen() {
 
     SabHomeWallpaperBackground {
         when (currentScreen) {
+            LauncherScreen.LOCK -> {
+                LockScreenView(
+                    currentTimeString = currentTimeString,
+                    currentDateString = currentDateString,
+                    onUnlock = { currentScreen = LauncherScreen.HOME }
+                )
+            }
             LauncherScreen.HOME -> {
                 HomeMainLayout(
                     currentTimeString = currentTimeString,
                     currentDateString = currentDateString,
                     installedAppCount = installedApps.size,
-                    onOpenAllApps = { currentScreen = LauncherScreen.ALL_APPS }
+                    onOpenAllApps = { currentScreen = LauncherScreen.ALL_APPS },
+                    onLockScreen = { currentScreen = LauncherScreen.LOCK }
                 )
             }
             LauncherScreen.ALL_APPS -> {
@@ -169,11 +184,95 @@ fun SabHomeScreen() {
 }
 
 @Composable
+fun LockScreenView(
+    currentTimeString: String,
+    currentDateString: String,
+    onUnlock: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectVerticalDragGestures { _, dragAmount ->
+                    if (dragAmount < -20f) {
+                        onUnlock()
+                    }
+                }
+            }
+            .clickable { onUnlock() },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Spacer(modifier = Modifier.height(40.dp))
+
+            // Centered Official SABLAB PNG Logo & Clock
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.logo_sablab_gold_on_transparent),
+                    contentDescription = "Logo SABLAB Gold",
+                    modifier = Modifier.height(72.dp)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Text(
+                    text = currentTimeString.ifEmpty { "--:--" },
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = 76.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
+                    )
+                )
+
+                Text(
+                    text = currentDateString,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = SabTextSecondary,
+                        fontSize = 16.sp
+                    )
+                )
+            }
+
+            // Swipe Up / Tap Unlock Indicator
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(bottom = 40.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LockOpen,
+                    contentDescription = "Déverrouiller",
+                    tint = SabAccent,
+                    modifier = Modifier.size(32.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Toucher ou glisser vers le haut pour déverrouiller",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = SabTextMuted,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun HomeMainLayout(
     currentTimeString: String,
     currentDateString: String,
     installedAppCount: Int,
-    onOpenAllApps: () -> Unit
+    onOpenAllApps: () -> Unit,
+    onLockScreen: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -202,18 +301,32 @@ fun HomeMainLayout(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.logo_sablab_white_on_transparent),
-                        contentDescription = "Logo SABLAB",
-                        modifier = Modifier.height(38.dp)
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.logo_sablab_white_on_transparent),
+                            contentDescription = "Logo SABLAB",
+                            modifier = Modifier.height(32.dp)
+                        )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                        IconButton(onClick = onLockScreen) {
+                            Icon(
+                                imageVector = Icons.Default.Lock,
+                                contentDescription = "Verrouiller Écran",
+                                tint = SabAccent
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = currentTimeString.ifEmpty { "--:--" },
                         style = MaterialTheme.typography.displayLarge.copy(
-                            fontSize = 54.sp,
+                            fontSize = 52.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = SabAccent
                         )
@@ -228,7 +341,7 @@ fun HomeMainLayout(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 // Section 1: SABKIT Core Applications Showcase
                 Row(
