@@ -84,6 +84,17 @@ class SabBrainReader(private val context: Context) {
         return docs
     }
 
+    fun searchDocuments(query: String): List<SabBrainDocument> {
+        val all = loadAllDocuments()
+        if (query.isBlank()) return all
+        val q = query.trim().lowercase()
+        return all.filter { doc ->
+            doc.fileName.lowercase().contains(q) ||
+            doc.relativePath.lowercase().contains(q) ||
+            doc.content.lowercase().contains(q)
+        }
+    }
+
     fun createOrUpdateDocument(
         title: String,
         type: SabBrainDocType,
@@ -141,7 +152,6 @@ class SabBrainReader(private val context: Context) {
         val folder = File(brainDir, folderName)
         if (!folder.exists()) folder.mkdirs()
 
-        // S'assurer que le nom du fichier finit bien par .md
         val safeFileName = if (fileName.endsWith(".md") || fileName.endsWith(".markdown")) {
             fileName
         } else {

@@ -38,4 +38,22 @@ class SettingsManager(context: Context) {
         set(value) {
             prefs.edit().putBoolean("dark_mode", value).apply()
         }
+
+    var geminiApiKey: String
+        get() {
+            val custom = prefs.getString("gemini_api_key", "") ?: ""
+            return custom.ifBlank { BuildConfig.GEMINI_API_KEY }
+        }
+        set(value) {
+            prefs.edit().putString("gemini_api_key", value.trim()).apply()
+        }
+
+    var groqApiKey: String
+        get() {
+            val custom = prefs.getString("groq_api_key", "") ?: ""
+            return custom.ifBlank { BuildConfig.GROQ_API_KEY }
+        }
+        set(value) {
+            prefs.edit().putString("groq_api_key", value.trim()).apply()
+        }
 }

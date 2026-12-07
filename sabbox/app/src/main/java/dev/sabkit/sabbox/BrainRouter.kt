@@ -9,8 +9,8 @@ object BrainRouter {
     }
 
     /**
-     * Intercepte la question, l'enrichit avec le contexte RAG (SABBRAIN), et interroge le LLM.
-     * Résout l'Issue #29 (Injection dynamique de contexte).
+     * Intercepte la question, l'enrichit avec le contexte RAG (SABBRAIN), et interroge le LLM avec la clé API configurée.
+     * Résout l'Issue #29 (Injection dynamique de contexte) et la configuration dynamique des clés API.
      * 
      * @return Pair(Réponse du LLM, Liste des sources utilisées)
      */
@@ -22,7 +22,13 @@ object BrainRouter {
         baseSystemPrompt: String
     ): Pair<String, List<String>> {
         val retriever = MemoryRetriever(context)
-        
+        val settingsManager = SettingsManager(context)
+
+        val apiKey = when (provider) {
+            BrainProvider.GEMINI -> settingsManager.geminiApiKey
+            BrainProvider.GROQ -> settingsManager.groqApiKey
+        }
+
         // 1. Recherche dans SABBRAIN (RAG)
         val relevantNotes = retriever.search(question, maxResults = 3)
         val sourcesUsed = relevantNotes.map { it.fileName }
@@ -44,9 +50,9 @@ object BrainRouter {
             """.trimIndent()
         }
 
-        // 3. Appel au moteur (LLM) avec le prompt enrichi
+        // 3. Appel au moteur (LLM) avec le prompt enrichi et la clé API
         val brain = get(provider)
-        val response = brain.ask(question, modelName, augmentedSystemPrompt)
+        val response = brain.ask(question, modelName, augmentedSystemPrompt, apiKey)
 
         return Pair(response, sourcesUsed)
     }

@@ -60,6 +60,7 @@ fun exportToSabPrompter(context: Context, title: String, content: String) {
 fun SabbrainScreen() {
     val context = LocalContext.current
     val brainReader = remember { SabBrainReader(context) }
+    var searchQuery by remember { mutableStateOf("") }
     var documents by remember { mutableStateOf(brainReader.loadAllDocuments()) }
     var selectedDoc by remember { mutableStateOf<SabBrainDocument?>(null) }
 
@@ -89,20 +90,25 @@ fun SabbrainScreen() {
                     ) {
                         Text("+ Nouvelle Note", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
                     }
-                    TextButton(onClick = { documents = brainReader.loadAllDocuments() }) {
+                    TextButton(
+                        onClick = {
+                            searchQuery = ""
+                            documents = brainReader.loadAllDocuments()
+                        }
+                    ) {
                         Text("Actualiser", color = SabTextMuted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 "Base documentaire Markdown — Notion souverain",
                 style = MaterialTheme.typography.bodySmall,
                 color = SabTextMuted
             )
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
 
             if (selectedDoc != null) {
                 val doc = selectedDoc!!
@@ -198,7 +204,26 @@ fun SabbrainScreen() {
                     }
                 }
             } else {
-                // List Mode
+                // List Mode with Global Search Bar
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { query ->
+                        searchQuery = query
+                        documents = brainReader.searchDocuments(query)
+                    },
+                    placeholder = { Text("Rechercher dans les notes...", color = SabTextMuted) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = SabAccent,
+                        unfocusedBorderColor = SabBorder,
+                        focusedTextColor = SabTextPrimary,
+                        unfocusedTextColor = SabTextPrimary
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(12.dp))
+
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -281,6 +306,7 @@ fun SabbrainScreen() {
                     existingRelPath = editingDoc?.relativePath
                 )
                 if (success) {
+                    searchQuery = ""
                     documents = brainReader.loadAllDocuments()
                     selectedDoc = documents.find { it.fileName.contains(title.trim().lowercase().replace(" ", "-")) }
                     showEditDialog = false
@@ -303,6 +329,7 @@ fun SabbrainScreen() {
                     onClick = {
                         val success = brainReader.deleteDocument(docToDelete.relativePath)
                         if (success) {
+                            searchQuery = ""
                             documents = brainReader.loadAllDocuments()
                             selectedDoc = null
                             showDeleteConfirmDialog = false

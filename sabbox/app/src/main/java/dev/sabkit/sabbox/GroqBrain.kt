@@ -15,8 +15,9 @@ object GroqBrain : Brain {
     private val client = OkHttpClient()
     private val mediaType = "application/json".toMediaType()
 
-    override suspend fun ask(question: String, modelName: String, systemPrompt: String): String = withContext(Dispatchers.IO) {
+    override suspend fun ask(question: String, modelName: String, systemPrompt: String, apiKey: String): String = withContext(Dispatchers.IO) {
         try {
+            val activeApiKey = apiKey.ifBlank { BuildConfig.GROQ_API_KEY }
             val messagesArray = JSONArray()
             if (systemPrompt.isNotBlank()) {
                 messagesArray.put(JSONObject().put("role", "system").put("content", systemPrompt))
@@ -30,7 +31,7 @@ object GroqBrain : Brain {
 
             val request = Request.Builder()
                 .url("https://api.groq.com/openai/v1/chat/completions")
-                .addHeader("Authorization", "Bearer ${BuildConfig.GROQ_API_KEY}")
+                .addHeader("Authorization", "Bearer $activeApiKey")
                 .post(body)
                 .build()
 
