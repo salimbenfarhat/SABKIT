@@ -112,7 +112,7 @@ fun SabbrainScreen() {
 
             if (selectedDoc != null) {
                 val doc = selectedDoc!!
-                // Document View Mode
+                // Document View Mode (Rich Markdown & Backlinks)
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -195,10 +195,19 @@ fun SabbrainScreen() {
                                 .padding(16.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
-                            Text(
+                            SabbrainMarkdownText(
                                 text = doc.content,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                                color = SabTextPrimary
+                                onWikiLinkClick = { targetTitle ->
+                                    val found = documents.find {
+                                        it.fileName.removeSuffix(".md").equals(targetTitle.trim(), ignoreCase = true) ||
+                                        it.fileName.equals(targetTitle.trim(), ignoreCase = true)
+                                    }
+                                    if (found != null) {
+                                        selectedDoc = found
+                                    } else {
+                                        Toast.makeText(context, "Note \"$targetTitle\" introuvable.", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
                             )
                         }
                     }
@@ -352,6 +361,7 @@ fun SabbrainScreen() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditNoteDialog(
     document: SabBrainDocument?,
@@ -372,6 +382,38 @@ fun EditNoteDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                if (document == null) {
+                    Text("Modèles prédéfinis (Templates)", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        NoteTemplates.list.forEach { tmpl ->
+                            Surface(
+                                color = SabSurfaceElevated,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier
+                                    .border(1.dp, SabAccent, RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        title = tmpl.defaultFileName
+                                        type = tmpl.defaultType
+                                        content = tmpl.content
+                                    }
+                            ) {
+                                Text(
+                                    text = "${tmpl.icon} ${tmpl.title}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontSize = 11.sp,
+                                    color = SabTextPrimary,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                }
+
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
