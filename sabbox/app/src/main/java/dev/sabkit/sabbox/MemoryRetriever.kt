@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Représente un document issu de la mémoire documentaire de SABBRAIN.
@@ -29,17 +30,13 @@ interface KnowledgeSource {
 }
 
 /**
- * Implémentation de KnowledgeSource qui va toquer au ContentProvider de SABBRAIN.
- * C'est le moteur de recherche RAG Local de SABBOX.
+ * Implémentation de KnowledgeSource qui va toquer au ContentProvider de SABBRAIN,
+ * avec repli automatique vers le stockage local si nécessaire.
  */
 class MemoryRetriever(private val context: Context) : KnowledgeSource {
 
     private val providerUri: Uri = Uri.parse("content://dev.sabkit.sabbrain.provider/notes")
 
-    /**
-     * 1. Lit toutes les notes depuis SABBRAIN.
-     * 2. Scanne le contenu avec un algorithme textuel simple pour trouver les plus pertinentes.
-     */
     override suspend fun search(query: String, maxResults: Int): List<BrainNote> = withContext(Dispatchers.IO) {
         val allNotes = fetchAllNotes()
         if (query.isBlank()) return@withContext emptyList()
@@ -47,18 +44,13 @@ class MemoryRetriever(private val context: Context) : KnowledgeSource {
         val searchTerms = query.lowercase().split(Regex("\\s+")).filter { it.length > 2 }
         if (searchTerms.isEmpty()) return@withContext emptyList()
 
-        // Algorithme de scoring très basique :
-        // On compte combien de mots de la requête sont présents dans la note (titre ou contenu)
         val scoredNotes = allNotes.map { note ->
             val contentLower = note.content.lowercase()
             val titleLower = note.fileName.lowercase()
 
             var score = 0
             searchTerms.forEach { term ->
-                // Poids plus lourd si le terme est dans le titre
                 if (titleLower.contains(term)) score += 5
-
-                // On compte les occurrences approximatives dans le texte
                 val occurrences = contentLower.split(term).size - 1
                 score += occurrences
             }
@@ -66,7 +58,6 @@ class MemoryRetriever(private val context: Context) : KnowledgeSource {
             Pair(note, score)
         }
 
-        // On filtre celles qui ont un score > 0, on trie par score décroissant, et on garde le top N
         scoredNotes
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
@@ -74,12 +65,10 @@ class MemoryRetriever(private val context: Context) : KnowledgeSource {
             .map { it.first }
     }
 
-    /**
-     * Fait appel au ContentProvider (le Guichet) de SABBRAIN pour lister l'intégralité du savoir.
-     */
     private fun fetchAllNotes(): List<BrainNote> {
         val notes = mutableListOf<BrainNote>()
 
+        // 1. Essaie de lire via ContentProvider (IPC inter-applications)
         try {
             val cursor = context.contentResolver.query(
                 providerUri,
@@ -110,9 +99,36 @@ class MemoryRetriever(private val context: Context) : KnowledgeSource {
                     )
                 }
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            // SABBRAIN n'est peut-être pas installé ou SABBOX n'a pas la permission de signature.
+        } catch (_: Exception) {}
+
+        // 2. Repli : Accès direct au dossier local SABBRAIN si le provider n'a rien renvoyé
+        if (notes.isEmpty()) {
+            try {
+                val externalDir = context.getExternalFilesDir(null)
+                val brainDir = File(externalDir, "SABBRAIN")
+                if (brainDir.exists()) {
+                    var idCounter = 1L
+                    brainDir.walkTopDown().filter { it.isFile && (it.extension == "md" || it.extension == "markdown") }.forEach { file ->
+                        val relPath = file.relativeTo(brainDir).path
+                        val typeStr = when {
+                            relPath.startsWith("racine") -> "RACINE"
+                            relPath.startsWith("savoir") -> "SAVOIR"
+                            relPath.startsWith("milieu") -> "MILIEU"
+                            else -> "SAVOIR"
+                        }
+                        notes.add(
+                            BrainNote(
+                                id = idCounter++,
+                                fileName = file.name,
+                                relativePath = relPath,
+                                type = typeStr,
+                                content = file.readText(),
+                                lastModified = file.lastModified()
+                            )
+                        )
+                    }
+                }
+            } catch (_: Exception) {}
         }
 
         return notes
