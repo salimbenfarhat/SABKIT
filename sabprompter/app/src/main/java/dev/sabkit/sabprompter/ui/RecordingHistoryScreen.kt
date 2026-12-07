@@ -21,11 +21,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.core.net.toUri
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -109,7 +111,7 @@ fun RecordingHistoryScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Retour",
                             tint = SabTextPrimary
                         )
@@ -148,12 +150,13 @@ fun RecordingHistoryScreen(
                         RecordingCard(
                             recording = rec,
                             onPlay = {
-                                val uri = Uri.parse(rec.videoUriString)
+                                val uri = rec.videoUriString.toUri()
                                 onPlayVideo(uri)
                             },
                             onShare = {
-                                val uri = Uri.parse(rec.videoUriString)
+                                val uri = rec.videoUriString.toUri()
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
+
                                     type = "video/*"
                                     putExtra(Intent.EXTRA_STREAM, uri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
