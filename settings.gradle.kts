@@ -26,3 +26,7 @@ project(":sabbox").projectDir = file("sabbox/app")
 
 include(":sabbrain")
 project(":sabbrain").projectDir = file("sabbrain/app")
+
+include(":sabprompter")
+project(":sabprompter").projectDir = file("sabprompter/app")
+

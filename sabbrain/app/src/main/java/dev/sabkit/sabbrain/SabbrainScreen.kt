@@ -1,14 +1,15 @@
 package dev.sabkit.sabbrain
 
-import androidx.compose.foundation.background
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-    // NoteEditor imports adjustments inside the file
-
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 val SabBg = Color(0xFF000000)
 val SabSurface = Color(0xFF121212)
@@ -29,38 +32,43 @@ val SabTextMuted = Color(0xFFA3A3A3)
 val SabAccent = Color(0xFFD4AF37)
 val SabAccentText = Color(0xFFD4AF37)
 
-@OptIn(ExperimentalMaterial3Api::class)
+fun exportToSabPrompter(context: Context, title: String, content: String) {
+    val intent = Intent("dev.sabkit.sabprompter.IMPORT").apply {
+        setPackage("dev.sabkit.sabprompter")
+        putExtra(Intent.EXTRA_TITLE, title)
+        putExtra(Intent.EXTRA_TEXT, content)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: Exception) {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, title)
+            putExtra(Intent.EXTRA_TEXT, content)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(Intent.createChooser(shareIntent, "Exporter vers SABPROMPTER"))
+        } catch (_: Exception) {
+            Toast.makeText(context, "Erreur lors de l'exportation.", Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
 @Composable
 fun SabbrainScreen() {
     val context = LocalContext.current
     val brainReader = remember { SabBrainReader(context) }
     var documents by remember { mutableStateOf(brainReader.loadAllDocuments()) }
-
     var selectedDoc by remember { mutableStateOf<SabBrainDocument?>(null) }
-    var isEditing by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = SabBg,
-        floatingActionButton = {
-            if (selectedDoc == null && !isEditing) {
-                FloatingActionButton(
-                    onClick = {
-                        selectedDoc = null
-                        isEditing = true
-                    },
-                    containerColor = SabAccent,
-                    contentColor = SabBg
-                ) {
-                    Text("+", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
-                }
-            }
-        }
-    ) { paddingValues ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .padding(16.dp)
-        ) {
+    var showEditDialog by remember { mutableStateOf(false) }
+    var editingDoc by remember { mutableStateOf<SabBrainDocument?>(null) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+
+    Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -72,37 +80,32 @@ fun SabbrainScreen() {
                     style = MaterialTheme.typography.titleLarge,
                     color = SabAccent
                 )
-                if (!isEditing && selectedDoc == null) {
+                Row {
+                    TextButton(
+                        onClick = {
+                            editingDoc = null
+                            showEditDialog = true
+                        }
+                    ) {
+                        Text("+ Nouvelle Note", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
+                    }
                     TextButton(onClick = { documents = brainReader.loadAllDocuments() }) {
-                        Text("Actualiser", color = SabAccentText)
+                        Text("Actualiser", color = SabTextMuted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
 
             Spacer(Modifier.height(8.dp))
-            if (!isEditing && selectedDoc == null) {
-                Text(
-                    "Base documentaire Markdown — Notion souverain",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SabTextMuted
-                )
-            }
+            Text(
+                "Base documentaire Markdown — Notion souverain",
+                style = MaterialTheme.typography.bodySmall,
+                color = SabTextMuted
+            )
+
             Spacer(Modifier.height(16.dp))
 
-            if (isEditing) {
-                NoteEditor(
-                    initialDoc = selectedDoc,
-                    onSave = { fileName, type, content ->
-                        val savedDoc = brainReader.saveDocument(fileName, type, content)
-                        documents = brainReader.loadAllDocuments()
-                        selectedDoc = savedDoc
-                        isEditing = false
-                    },
-                    onCancel = {
-                        isEditing = false
-                    }
-                )
-            } else if (selectedDoc != null) {
+            if (selectedDoc != null) {
+                val doc = selectedDoc!!
                 // Document View Mode
                 Column(modifier = Modifier.fillMaxSize()) {
                     Row(
@@ -111,32 +114,65 @@ fun SabbrainScreen() {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(onClick = { selectedDoc = null }) {
-                            Text("← Retour", color = SabAccentText)
+                            Text("← Retour aux documents", color = SabAccentText)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                selectedDoc!!.type.name,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SabAccentText,
-                                modifier = Modifier.padding(end = 16.dp)
-                            )
                             Button(
-                                onClick = { isEditing = true },
-                                colors = ButtonDefaults.buttonColors(containerColor = SabSurfaceElevated, contentColor = SabAccentText),
-                                border = borderStroke(1.dp, SabAccent)
+                                onClick = {
+                                    exportToSabPrompter(context, doc.fileName.removeSuffix(".md"), doc.content)
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = SabAccent,
+                                    contentColor = Color.Black
+                                ),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.height(34.dp)
                             ) {
-                                Text("Éditer")
+                                Text("🎥 Prompter", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+
+                            Spacer(Modifier.width(6.dp))
+
+                            TextButton(
+                                onClick = {
+                                    editingDoc = doc
+                                    showEditDialog = true
+                                }
+                            ) {
+                                Text("Éditer", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
+                            }
+                            TextButton(onClick = { showDeleteConfirmDialog = true }) {
+                                Text("Supprimer", color = SabTextMuted, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
 
                     Spacer(Modifier.height(8.dp))
 
-                    Text(
-                        selectedDoc!!.fileName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = SabTextPrimary
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            doc.fileName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = SabTextPrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Surface(
+                            color = SabSurface,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                        ) {
+                            Text(
+                                doc.type.name,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SabAccentText
+                            )
+                        }
+                    }
 
                     Spacer(Modifier.height(12.dp))
 
@@ -154,7 +190,7 @@ fun SabbrainScreen() {
                                 .verticalScroll(rememberScrollState())
                         ) {
                             Text(
-                                text = selectedDoc!!.content,
+                                text = doc.content,
                                 style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                                 color = SabTextPrimary
                             )
@@ -193,17 +229,37 @@ fun SabbrainScreen() {
                                         color = SabTextMuted
                                     )
                                 }
-                                Surface(
-                                    color = SabSurface,
-                                    shape = MaterialTheme.shapes.small,
-                                    modifier = Modifier.border(1.dp, SabAccent, MaterialTheme.shapes.small)
-                                ) {
-                                    Text(
-                                        doc.type.name,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = SabAccentText
-                                    )
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(
+                                        color = SabSurface,
+                                        shape = MaterialTheme.shapes.small,
+                                        modifier = Modifier.border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                                    ) {
+                                        Text(
+                                            doc.type.name,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = SabAccentText
+                                        )
+                                    }
+
+                                    Spacer(Modifier.width(8.dp))
+
+                                    Button(
+                                        onClick = {
+                                            exportToSabPrompter(context, doc.fileName.removeSuffix(".md"), doc.content)
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = SabAccent,
+                                            contentColor = Color.Black
+                                        ),
+                                        shape = RoundedCornerShape(6.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                        modifier = Modifier.height(30.dp)
+                                    ) {
+                                        Text("🎥 Prompter", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
@@ -212,111 +268,139 @@ fun SabbrainScreen() {
             }
         }
     }
-}
 
-private fun borderStroke(width: androidx.compose.ui.unit.Dp, color: Color) =
-    androidx.compose.foundation.BorderStroke(width, color)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NoteEditor(
-    initialDoc: SabBrainDocument?,
-    onSave: (fileName: String, type: SabBrainDocType, content: String) -> Unit,
-    onCancel: () -> Unit
-) {
-    var title by remember { mutableStateOf(initialDoc?.fileName?.removeSuffix(".md") ?: "") }
-    var content by remember { mutableStateOf(initialDoc?.content ?: "") }
-    var selectedType by remember { mutableStateOf(initialDoc?.type ?: SabBrainDocType.SAVOIR) }
-    var expandedTypeDropdown by remember { mutableStateOf(false) }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = onCancel) {
-                Text("Annuler", color = SabTextMuted)
-            }
-            Button(
-                onClick = { onSave(title.ifBlank { "nouvelle_note" }, selectedType, content) },
-                colors = ButtonDefaults.buttonColors(containerColor = SabAccent, contentColor = SabBg)
-            ) {
-                Text("Enregistrer")
-            }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        // Dossier (Type)
-        ExposedDropdownMenuBox(
-            expanded = expandedTypeDropdown,
-            onExpandedChange = { expandedTypeDropdown = !expandedTypeDropdown }
-        ) {
-            OutlinedTextField(
-                value = selectedType.name,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Dossier", color = SabTextMuted) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTypeDropdown) },
-                modifier = Modifier.menuAnchor().fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = SabAccent,
-                    unfocusedBorderColor = SabBorder,
-                    focusedTextColor = SabTextPrimary,
-                    unfocusedTextColor = SabTextPrimary
+    if (showEditDialog) {
+        EditNoteDialog(
+            document = editingDoc,
+            onDismiss = { showEditDialog = false },
+            onSave = { title, type, content ->
+                val success = brainReader.createOrUpdateDocument(
+                    title = title,
+                    type = type,
+                    content = content,
+                    existingRelPath = editingDoc?.relativePath
                 )
-            )
-            ExposedDropdownMenu(
-                expanded = expandedTypeDropdown,
-                onDismissRequest = { expandedTypeDropdown = false },
-                modifier = Modifier.background(SabSurfaceElevated)
-            ) {
-                SabBrainDocType.entries.forEach { type ->
-                    DropdownMenuItem(
-                        text = { Text(type.name, color = SabTextPrimary) },
-                        onClick = {
-                            selectedType = type
-                            expandedTypeDropdown = false
-                        }
-                    )
+                if (success) {
+                    documents = brainReader.loadAllDocuments()
+                    selectedDoc = documents.find { it.fileName.contains(title.trim().lowercase().replace(" ", "-")) }
+                    showEditDialog = false
+                    Toast.makeText(context, "Note enregistrée avec succès !", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Échec de l'enregistrement de la note.", Toast.LENGTH_SHORT).show()
                 }
             }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
-        // Titre
-        OutlinedTextField(
-            value = title,
-            onValueChange = { title = it },
-            label = { Text("Nom du fichier (sans .md)", color = SabTextMuted) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = SabAccent,
-                unfocusedBorderColor = SabBorder,
-                focusedTextColor = SabTextPrimary,
-                unfocusedTextColor = SabTextPrimary
-            )
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        // Contenu
-        OutlinedTextField(
-            value = content,
-            onValueChange = { content = it },
-            label = { Text("Contenu Markdown", color = SabTextMuted) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = SabAccent,
-                unfocusedBorderColor = SabBorder,
-                focusedTextColor = SabTextPrimary,
-                unfocusedTextColor = SabTextPrimary
-            )
         )
     }
+
+    if (showDeleteConfirmDialog && selectedDoc != null) {
+        val docToDelete = selectedDoc!!
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmDialog = false },
+            title = { Text("Supprimer cette note ?", color = SabTextPrimary) },
+            text = { Text("Voulez-vous vraiment supprimer ${docToDelete.fileName} ?", color = SabTextSecondary) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val success = brainReader.deleteDocument(docToDelete.relativePath)
+                        if (success) {
+                            documents = brainReader.loadAllDocuments()
+                            selectedDoc = null
+                            showDeleteConfirmDialog = false
+                            Toast.makeText(context, "Note supprimée.", Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, "Échec de la suppression.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text("Supprimer", color = SabAccentText)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmDialog = false }) {
+                    Text("Annuler", color = SabTextMuted)
+                }
+            },
+            containerColor = SabSurfaceElevated
+        )
+    }
+}
+
+@Composable
+fun EditNoteDialog(
+    document: SabBrainDocument?,
+    onDismiss: () -> Unit,
+    onSave: (title: String, type: SabBrainDocType, content: String) -> Unit
+) {
+    var title by remember { mutableStateOf(document?.fileName?.removeSuffix(".md") ?: "") }
+    var type by remember { mutableStateOf(document?.type ?: SabBrainDocType.SAVOIR) }
+    var content by remember { mutableStateOf(document?.content ?: "") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (document == null) "Nouvelle Note" else "Éditer la Note", color = SabTextPrimary) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("Titre de la note", color = SabTextMuted) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                Text("Type de note (Rôle pour SABBOX)", style = MaterialTheme.typography.bodySmall, color = SabTextMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SabBrainDocType.entries.forEach { t ->
+                        val active = t == type
+                        Surface(
+                            color = if (active) Color(0x33D4AF37) else SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, if (active) SabAccent else SabBorder, MaterialTheme.shapes.small)
+                                .clickable { type = t }
+                        ) {
+                            Text(
+                                t.name,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (active) SabAccentText else SabTextSecondary
+                            )
+                        }
+                    }
+                }
+
+                OutlinedTextField(
+                    value = content,
+                    onValueChange = { content = it },
+                    label = { Text("Contenu Markdown", color = SabTextMuted) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    maxLines = 10
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (title.isNotBlank()) {
+                        onSave(title, type, content)
+                    }
+                }
+            ) {
+                Text("Enregistrer", color = SabAccentText)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Annuler", color = SabTextMuted)
+            }
+        },
+        containerColor = SabSurfaceElevated
+    )
 }

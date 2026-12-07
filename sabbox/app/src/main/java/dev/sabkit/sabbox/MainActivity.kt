@@ -1,5 +1,6 @@
 package dev.sabkit.sabbox
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -461,8 +462,34 @@ fun SabboxScreen(
     }
 }
 
+fun exportResponseToSabPrompter(context: Context, responseText: String) {
+    val intent = Intent("dev.sabkit.sabprompter.IMPORT").apply {
+        setPackage("dev.sabkit.sabprompter")
+        putExtra(Intent.EXTRA_TITLE, "Script IA SABBOX")
+        putExtra(Intent.EXTRA_TEXT, responseText)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    try {
+        context.startActivity(intent)
+    } catch (_: Exception) {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "Script IA SABBOX")
+            putExtra(Intent.EXTRA_TEXT, responseText)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(Intent.createChooser(shareIntent, "Exporter vers SABPROMPTER"))
+        } catch (_: Exception) {
+            Toast.makeText(context, "Impossible de trouver l'application SABPROMPTER", Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
 @Composable
 fun MessageBubble(role: String, text: String, sources: List<String> = emptyList()) {
+    val context = LocalContext.current
+
     val isMe = role == "Toi"
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -474,11 +501,37 @@ fun MessageBubble(role: String, text: String, sources: List<String> = emptyList(
             modifier = Modifier.widthIn(max = 320.dp)
         ) {
             Column(Modifier.padding(12.dp)) {
-                Text(
-                    role,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isMe) SabOnAccent.copy(alpha = 0.7f) else SabTextMuted
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        role,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isMe) SabOnAccent.copy(alpha = 0.7f) else SabTextMuted
+                    )
+
+                    if (!isMe) {
+                        Surface(
+                            color = SabAccent.copy(alpha = 0.15f),
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                                .clickable {
+                                    exportResponseToSabPrompter(context, text)
+                                }
+                        ) {
+                            Text(
+                                text = "🎥 Prompter",
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SabAccentText
+                            )
+                        }
+                    }
+                }
+
                 Spacer(Modifier.height(4.dp))
                 FormattedMessageText(
                     text = text,

@@ -84,6 +84,48 @@ class SabBrainReader(private val context: Context) {
         return docs
     }
 
+    fun createOrUpdateDocument(
+        title: String,
+        type: SabBrainDocType,
+        content: String,
+        existingRelPath: String? = null
+    ): Boolean {
+        return try {
+            val brainDir = getBrainDirectory()
+            val folderName = when (type) {
+                SabBrainDocType.RACINE -> "racine"
+                SabBrainDocType.SAVOIR -> "savoir"
+                SabBrainDocType.MILIEU -> "milieu"
+            }
+            val targetFolder = File(brainDir, folderName).apply { if (!exists()) mkdirs() }
+
+            // Delete old file if folder/name changed
+            if (existingRelPath != null) {
+                val oldFile = File(brainDir, existingRelPath)
+                if (oldFile.exists()) oldFile.delete()
+            }
+
+            val sanitizedTitle = title.trim().replace(Regex("[^a-zA-Z0-9àâçéèêëîïôûùüÿñæœ_\\- ]"), "").replace(" ", "-").lowercase()
+            val fileName = if (sanitizedTitle.endsWith(".md")) sanitizedTitle else "$sanitizedTitle.md"
+            val targetFile = File(targetFolder, fileName)
+
+            targetFile.writeText(content, Charsets.UTF_8)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun deleteDocument(relativePath: String): Boolean {
+        return try {
+            val brainDir = getBrainDirectory()
+            val targetFile = File(brainDir, relativePath)
+            if (targetFile.exists()) targetFile.delete() else false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun getRacineContext(): String {
         val docs = loadAllDocuments().filter { it.type == SabBrainDocType.RACINE }
         return docs.joinToString("\n\n") { "--- [RACINE: ${it.fileName}] ---\n${it.content}" }
