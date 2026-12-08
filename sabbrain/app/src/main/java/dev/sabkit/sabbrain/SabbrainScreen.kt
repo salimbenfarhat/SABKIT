@@ -60,6 +60,7 @@ fun exportToSabPrompter(context: Context, title: String, content: String) {
 fun SabbrainScreen() {
     val context = LocalContext.current
     val brainReader = remember { SabBrainReader(context) }
+    var isGraphView by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedTag by remember { mutableStateOf<String?>(null) }
 
@@ -90,14 +91,19 @@ fun SabbrainScreen() {
                     style = MaterialTheme.typography.titleLarge,
                     color = SabAccent
                 )
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = { isGraphView = !isGraphView }
+                    ) {
+                        Text(if (isGraphView) "📋 Liste" else "🕸️ Graphe", color = SabAccentText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    }
                     TextButton(
                         onClick = {
                             editingDoc = null
                             showEditDialog = true
                         }
                     ) {
-                        Text("+ Nouvelle Note", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
+                        Text("+ Note", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
                     }
                     TextButton(
                         onClick = {
@@ -110,6 +116,7 @@ fun SabbrainScreen() {
                     }
                 }
             }
+
 
             Spacer(Modifier.height(4.dp))
             Text(
@@ -245,9 +252,19 @@ fun SabbrainScreen() {
                         }
                     }
                 }
+            } else if (isGraphView) {
+                // Interactive Mind Map / Knowledge Graph View (Issue #26)
+                SabbrainGraphView(
+                    documents = documents,
+                    onNodeClick = { doc ->
+                        selectedDoc = doc
+                        isGraphView = false
+                    }
+                )
             } else {
                 // Search Bar
                 OutlinedTextField(
+
                     value = searchQuery,
                     onValueChange = { query ->
                         searchQuery = query
