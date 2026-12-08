@@ -45,8 +45,7 @@ object LocalBrain : Brain {
         systemPrompt: String,
         apiKey: String
     ): String {
-        val answer = LocalKnowledgeEngine.query(question, modelName)
-        return "🔒 [LocalBrain - Inférence Locale GGUF]\n\n$answer"
+        return LocalKnowledgeEngine.query(question, modelName)
     }
 
     override fun askStream(
@@ -55,11 +54,8 @@ object LocalBrain : Brain {
         systemPrompt: String,
         apiKey: String
     ): Flow<String> = flow {
-        val header = "🔒 [LocalBrain - Inférence Locale GGUF]\n\n"
         val body = LocalKnowledgeEngine.query(question, modelName)
-
-        val fullText = header + body
-        val words = fullText.split(" ")
+        val words = body.split(" ")
         var accumulated = ""
 
         for (word in words) {
