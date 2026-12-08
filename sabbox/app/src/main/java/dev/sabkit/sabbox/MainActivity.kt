@@ -13,7 +13,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.compose.animation.core.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,9 +30,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -194,6 +201,9 @@ fun SabboxScreen(
     val scope = rememberCoroutineScope()
 
     var showModelGuide by remember { mutableStateOf(false) }
+    var attachedImageBitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+    val context = LocalContext.current
 
     val speechLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -206,7 +216,21 @@ fun SabboxScreen(
         }
     }
 
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                val inputStream = context.contentResolver.openInputStream(uri)
+                attachedImageBitmap = BitmapFactory.decodeStream(inputStream)
+            } catch (e: Exception) {
+                Toast.makeText(context, "Erreur lors du chargement de l'image.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     val currentMessages = if (isIncognitoMode) incognitoMessages else activeThread.messages
+
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -405,8 +429,50 @@ fun SabboxScreen(
 
                 Spacer(Modifier.height(6.dp))
 
+                if (attachedImageBitmap != null) {
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .padding(bottom = 6.dp)
+                            .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                bitmap = attachedImageBitmap!!.asImageBitmap(),
+                                contentDescription = "Image jointe",
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(MaterialTheme.shapes.small)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("Image / Document OCR prêt", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                            Spacer(Modifier.width(8.dp))
+                            IconButton(
+                                onClick = { attachedImageBitmap = null },
+                                modifier = Modifier.size(24.dp)
+                            ) {
+                                Text("✕", color = SabTextMuted, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val context = LocalContext.current
+                    IconButton(
+                        onClick = { imagePickerLauncher.launch("image/*") },
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(SabSurfaceElevated)
+                    ) {
+                        Text("📷", style = MaterialTheme.typography.titleMedium)
+                    }
+
+                    Spacer(Modifier.width(4.dp))
 
                     IconButton(
                         onClick = {
@@ -452,12 +518,15 @@ fun SabboxScreen(
                     Button(
                         onClick = {
                             val q = input.trim()
-                            if (q.isNotEmpty() && !loading) {
+                            val imageToAnalyze = attachedImageBitmap
+
+                            if ((q.isNotEmpty() || imageToAnalyze != null) && !loading) {
                                 val activeProvider = currentProvider
                                 val activeModel = currentModel
                                 val systemPrompt = activeProfile.systemPrompt
 
-                                val userMsg = ChatMessage(role = "Toi", text = q)
+                                val promptLabel = if (q.isNotBlank()) q else "Analyse cette image / ce document"
+                                val userMsg = ChatMessage(role = "Toi", text = promptLabel)
 
                                 if (isIncognitoMode) {
                                     incognitoMessages.add(userMsg)
@@ -466,12 +535,17 @@ fun SabboxScreen(
                                     val aiIndex = incognitoMessages.size - 1
 
                                     input = ""
+                                    attachedImageBitmap = null
                                     loading = true
                                     scope.launch {
-                                        BrainRouter.askStreamWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
-                                            .collect { (chunkText, sources) ->
-                                                incognitoMessages[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
-                                            }
+                                        val streamFlow = if (imageToAnalyze != null) {
+                                            BrainRouter.askWithImageStream(context, promptLabel, imageToAnalyze, activeModel, systemPrompt)
+                                        } else {
+                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt)
+                                        }
+                                        streamFlow.collect { (chunkText, sources) ->
+                                            incognitoMessages[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
+                                        }
                                         loading = false
                                     }
                                 } else {
@@ -482,7 +556,7 @@ fun SabboxScreen(
                                     val aiIndex = initialMessages.size - 1
 
                                     val autoTitle = if (activeThread.messages.isEmpty()) {
-                                        if (q.length > 28) q.take(28) + "..." else q
+                                        if (promptLabel.length > 28) promptLabel.take(28) + "..." else promptLabel
                                     } else {
                                         activeThread.title
                                     }
@@ -496,29 +570,33 @@ fun SabboxScreen(
                                     onThreadUpdated(updatedThread)
 
                                     input = ""
+                                    attachedImageBitmap = null
                                     loading = true
                                     scope.launch {
-                                        BrainRouter.askStreamWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
-                                            .collect { (chunkText, sources) ->
-                                                val streamList = updatedThread.messages.toMutableList()
-                                                if (streamList.size > aiIndex) {
-                                                    streamList[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
-                                                } else {
-                                                    streamList.add(ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources))
-                                                }
-                                                updatedThread = updatedThread.copy(
-                                                    messages = streamList,
-                                                    updatedAt = System.currentTimeMillis()
-                                                )
-                                                historyManager.updateThread(updatedThread)
-                                                onThreadUpdated(updatedThread)
+                                        val streamFlow = if (imageToAnalyze != null) {
+                                            BrainRouter.askWithImageStream(context, promptLabel, imageToAnalyze, activeModel, systemPrompt)
+                                        } else {
+                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt)
+                                        }
+                                        streamFlow.collect { (chunkText, sources) ->
+                                            val streamList = updatedThread.messages.toMutableList()
+                                            if (streamList.size > aiIndex) {
+                                                streamList[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
+                                            } else {
+                                                streamList.add(ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources))
                                             }
+                                            updatedThread = updatedThread.copy(
+                                                messages = streamList,
+                                                updatedAt = System.currentTimeMillis()
+                                            )
+                                            historyManager.updateThread(updatedThread)
+                                            onThreadUpdated(updatedThread)
+                                        }
                                         loading = false
                                     }
                                 }
                             }
                         },
-
                         enabled = !loading,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = SabAccent,
@@ -528,6 +606,7 @@ fun SabboxScreen(
                     ) {
                         Text("➤", color = SabOnAccent)
                     }
+
                 }
             }
         }

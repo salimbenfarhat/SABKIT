@@ -1,6 +1,7 @@
 package dev.sabkit.sabbox
 
 import android.content.Context
+import android.graphics.Bitmap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -99,6 +100,30 @@ object BrainRouter {
         val brain = get(provider)
         brain.askStream(question, modelName, augmentedSystemPrompt, apiKey).collect { accumulatedText ->
             emit(Pair(accumulatedText, sourcesUsed))
+        }
+    }
+
+    /**
+     * Vision / OCR : Inférence multimodale avec image/document via Gemini Vision.
+     */
+    fun askWithImageStream(
+        context: Context,
+        question: String,
+        bitmap: Bitmap,
+        modelName: String = "gemini-2.5-flash",
+        baseSystemPrompt: String = ""
+    ): Flow<Pair<String, List<String>>> = flow {
+        val settingsManager = SettingsManager(context)
+        val apiKey = settingsManager.geminiApiKey
+
+        GeminiBrain.askWithImageStream(
+            question = question,
+            bitmap = bitmap,
+            modelName = modelName,
+            systemPrompt = baseSystemPrompt,
+            apiKey = apiKey
+        ).collect { accumulatedText ->
+            emit(Pair(accumulatedText, listOf("Pièce jointe / Image OCR")))
         }
     }
 }
