@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -30,8 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Home
@@ -41,7 +36,6 @@ import androidx.compose.material.icons.filled.MovieFilter
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.Visibility
@@ -49,18 +43,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,9 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -83,14 +68,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
 import dev.sabkit.sabhome.R
 import dev.sabkit.sabhome.SabAccent
-import dev.sabkit.sabhome.SabAccentSoft
 import dev.sabkit.sabhome.SabAccentText
 import dev.sabkit.sabhome.SabBg
 import dev.sabkit.sabhome.SabBorder
-import dev.sabkit.sabhome.SabBorderControl
 import dev.sabkit.sabhome.SabOnAccent
 import dev.sabkit.sabhome.SabSurface
 import dev.sabkit.sabhome.SabSurfaceElevated
@@ -98,15 +80,12 @@ import dev.sabkit.sabhome.SabTextMuted
 import dev.sabkit.sabhome.SabTextPrimary
 import dev.sabkit.sabhome.SabTextSecondary
 import dev.sabkit.sabhome.helper.AppHelper
-import dev.sabkit.sabhome.helper.AppInfo
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class LauncherScreen { LOCK, HOME, ALL_APPS }
+enum class LauncherScreen { LOCK, HOME }
 
 @Composable
 fun SabHomeWallpaperBackground(content: @Composable () -> Unit) {
@@ -129,35 +108,19 @@ fun SabHomeWallpaperBackground(content: @Composable () -> Unit) {
 fun SabHomeScreen() {
     val context = LocalContext.current
     var currentScreen by remember { mutableStateOf(LauncherScreen.HOME) }
-    var installedApps by remember { mutableStateOf(emptyList<AppInfo>()) }
 
     val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
     val dateFormat = remember { SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE) }
     val initialNow = remember { Date() }
 
-    var searchQuery by remember { mutableStateOf("") }
     var currentTimeString by remember { mutableStateOf(timeFormat.format(initialNow)) }
     var currentDateString by remember { mutableStateOf(dateFormat.format(initialNow).replaceFirstChar { it.uppercase() }) }
-
-    val filteredApps = remember(installedApps, searchQuery) {
-        if (searchQuery.isBlank()) {
-            installedApps
-        } else {
-            installedApps.filter { it.label.contains(searchQuery, ignoreCase = true) }
-        }
-    }
 
     BackHandler(enabled = currentScreen != LauncherScreen.HOME) {
         currentScreen = LauncherScreen.HOME
     }
 
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            val apps = AppHelper.getInstalledApps(context)
-            withContext(Dispatchers.Main) {
-                installedApps = apps
-            }
-        }
         AppHelper.applySablabWallpaperToLockScreen(context)
 
         while (true) {
@@ -181,17 +144,7 @@ fun SabHomeScreen() {
                 HomeMainLayout(
                     currentTimeString = currentTimeString,
                     currentDateString = currentDateString,
-                    installedAppCount = installedApps.size,
-                    onOpenAllApps = { currentScreen = LauncherScreen.ALL_APPS },
                     onLockScreen = { currentScreen = LauncherScreen.LOCK }
-                )
-            }
-            LauncherScreen.ALL_APPS -> {
-                AllAppsScreen(
-                    installedApps = filteredApps,
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { searchQuery = it },
-                    onBack = { currentScreen = LauncherScreen.HOME }
                 )
             }
         }
@@ -285,8 +238,6 @@ fun LockScreenView(
 fun HomeMainLayout(
     currentTimeString: String,
     currentDateString: String,
-    installedAppCount: Int,
-    onOpenAllApps: () -> Unit,
     onLockScreen: () -> Unit
 ) {
     val context = LocalContext.current
@@ -487,10 +438,9 @@ fun HomeMainLayout(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 32.dp, top = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(bottom = 32.dp, top = 24.dp)
             ) {
-                // Return to OS System Home Screen Button
+                // Return to OS System Home Screen Button (Clean 1-line text)
                 Button(
                     onClick = {
                         val intent = Intent(Intent.ACTION_MAIN).apply {
@@ -513,149 +463,22 @@ fun HomeMainLayout(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
+                        .height(50.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Home,
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "🏠 Revenir à l'Accueil Système (EMUI / OS)",
+                        text = "Accueil Système OS",
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
-                        )
+                        ),
+                        maxLines = 1
                     )
-                }
-
-                // All Installed Apps Button
-                OutlinedButton(
-                    onClick = onOpenAllApps,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Apps,
-                        contentDescription = null,
-                        tint = SabAccentText,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Toutes les Applications ($installedAppCount)",
-                        color = SabTextPrimary,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AllAppsScreen(
-    installedApps: List<AppInfo>,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    onBack: () -> Unit
-) {
-    val context = LocalContext.current
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Apps,
-                            contentDescription = null,
-                            tint = SabAccent,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Toutes les Applications",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = SabTextPrimary
-                            )
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Retour",
-                            tint = SabTextPrimary
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = SabBg)
-            )
-        },
-        containerColor = SabBg
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-        ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = onSearchQueryChange,
-                placeholder = { Text("Rechercher une application...", color = SabTextMuted) },
-                singleLine = true,
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = SabTextMuted
-                    )
-                },
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = SabAccent,
-                    unfocusedBorderColor = SabBorderControl,
-                    focusedTextColor = SabTextPrimary,
-                    unfocusedTextColor = SabTextPrimary,
-                    focusedContainerColor = SabSurface,
-                    unfocusedContainerColor = SabSurface
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (installedApps.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Aucune application trouvée.",
-                        color = SabTextMuted,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(4),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(installedApps, key = { it.packageName }) { app ->
-                        AppIconGridItem(
-                            app = app,
-                            onClick = { AppHelper.launchApp(context, app.packageName) }
-                        )
-                    }
                 }
             }
         }
@@ -739,59 +562,5 @@ fun SabkitAppCard(
                 )
             }
         }
-    }
-}
-
-@Composable
-fun AppIconGridItem(
-    app: AppInfo,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val bitmap = remember(app.icon) { app.icon?.toBitmap(48, 48) }
-
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(SabSurfaceElevated.copy(alpha = 0.7f))
-            .clickable { onClick() }
-            .padding(vertical = 10.dp, horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (bitmap != null) {
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = app.label,
-                modifier = Modifier.size(40.dp)
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(SabSurface),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = app.label.take(1).uppercase(),
-                    color = SabAccentText,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = app.label,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontSize = 11.sp,
-                color = SabTextSecondary,
-                textAlign = TextAlign.Center
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
