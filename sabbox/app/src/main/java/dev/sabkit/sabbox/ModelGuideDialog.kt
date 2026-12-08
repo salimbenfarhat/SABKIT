@@ -1,9 +1,7 @@
 package dev.sabkit.sabbox
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,10 +73,10 @@ object ModelGuideData {
             tags = listOf("⚡ Réponse Instantanée", "💬 Discussion")
         ),
         ModelCapability(
-            modelName = "LocalBrain (Pico Models)",
-            provider = "Hors-Ligne / Local",
-            description = "Inférence IA 100% locale s'exécutant sur la puce de votre téléphone. Confidentialité absolue sans aucune donnée envoyée sur internet.",
-            tags = listOf("🔒 100% Confidentiel", "📴 Hors-Ligne", "⚡ Local")
+            modelName = "LocalBrain (GGUF / MediaPipe)",
+            provider = "Hors-Ligne / MediaPipe GenAI",
+            description = "Inférence IA 100% locale propulsée par le moteur officiel Google MediaPipe GenAI (LlmInference). Exécution matérielle sur la puce GPU/NPU de votre smartphone avec Llama 3.2 1B & Phi-3. Confidentialité totale.",
+            tags = listOf("🔒 100% Confidentiel", "📴 MediaPipe GenAI", "⚡ Accélération GPU/NPU")
         )
     )
 }
