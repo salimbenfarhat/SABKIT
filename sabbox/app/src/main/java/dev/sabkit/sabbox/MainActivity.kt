@@ -56,17 +56,28 @@ class MainActivity : ComponentActivity() {
         handleDeepLinkIntent(intent)
 
         setContent {
-            SabkitTheme {
+            val context = LocalContext.current
+            val settingsManager = remember { SettingsManager(context) }
+            var isDarkMode by remember { mutableStateOf(settingsManager.isDarkModeEnabled) }
+
+            SabkitTheme(darkTheme = isDarkMode) {
                 var showSplash by remember { mutableStateOf(true) }
                 if (showSplash) {
                     SplashScreen(
                         onSplashFinished = { showSplash = false }
                     )
                 } else {
-                    MainApp()
+                    MainApp(
+                        isDarkMode = isDarkMode,
+                        onToggleTheme = {
+                            isDarkMode = !isDarkMode
+                            settingsManager.isDarkModeEnabled = isDarkMode
+                        }
+                    )
                 }
             }
         }
+
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -97,7 +108,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainApp() {
+fun MainApp(
+    isDarkMode: Boolean,
+    onToggleTheme: () -> Unit
+) {
     val context = LocalContext.current
     val settingsManager = remember { SettingsManager(context) }
     val profileManager = remember { ProfileManager(context) }
@@ -153,6 +167,8 @@ fun MainApp() {
                     incognitoMessages = incognitoMessages,
                     profileManager = profileManager,
                     historyManager = historyManager,
+                    isDarkMode = isDarkMode,
+                    onToggleTheme = onToggleTheme,
                     onToggleIncognito = { active ->
                         isIncognitoMode = active
                         if (active) incognitoMessages.clear()
@@ -187,11 +203,14 @@ fun SabboxScreen(
     incognitoMessages: MutableList<ChatMessage>,
     profileManager: ProfileManager,
     historyManager: HistoryManager,
+    isDarkMode: Boolean,
+    onToggleTheme: () -> Unit,
     onToggleIncognito: (Boolean) -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit,
     onThreadUpdated: (ChatThread) -> Unit
 ) {
+
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
 
@@ -459,6 +478,20 @@ fun SabboxScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                         }
+
+                        IconButton(
+                            onClick = onToggleTheme,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(SabSurfaceElevated)
+                        ) {
+                            Text(
+                                if (isDarkMode) "☀️" else "🌙",
+                                fontSize = 16.sp
+                            )
+                        }
+
 
                         IconButton(
                             onClick = onOpenSettings,
