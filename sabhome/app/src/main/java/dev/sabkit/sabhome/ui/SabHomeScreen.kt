@@ -127,9 +127,13 @@ fun SabHomeScreen() {
     val context = LocalContext.current
     var currentScreen by remember { mutableStateOf(LauncherScreen.HOME) }
     var installedApps by remember { mutableStateOf(emptyList<AppInfo>()) }
+    val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
+    val dateFormat = remember { SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE) }
+    val initialNow = remember { Date() }
+
     var searchQuery by remember { mutableStateOf("") }
-    var currentTimeString by remember { mutableStateOf("") }
-    var currentDateString by remember { mutableStateOf("") }
+    var currentTimeString by remember { mutableStateOf(timeFormat.format(initialNow)) }
+    var currentDateString by remember { mutableStateOf(dateFormat.format(initialNow).replaceFirstChar { it.uppercase() }) }
 
     val filteredApps = remember(installedApps, searchQuery) {
         if (searchQuery.isBlank()) {
@@ -139,12 +143,19 @@ fun SabHomeScreen() {
         }
     }
 
+    androidx.activity.compose.BackHandler(enabled = currentScreen != LauncherScreen.HOME) {
+        currentScreen = LauncherScreen.HOME
+    }
+
     LaunchedEffect(Unit) {
-        installedApps = AppHelper.getInstalledApps(context)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val apps = AppHelper.getInstalledApps(context)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                installedApps = apps
+            }
+        }
         AppHelper.applySablabWallpaperToLockScreen(context)
 
-        val timeFormat = SimpleDateFormat("HH:mm", Locale.FRANCE)
-        val dateFormat = SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE)
         while (true) {
             val now = Date()
             currentTimeString = timeFormat.format(now)
@@ -152,6 +163,7 @@ fun SabHomeScreen() {
             delay(1000L)
         }
     }
+
 
 
     SabHomeWallpaperBackground {
