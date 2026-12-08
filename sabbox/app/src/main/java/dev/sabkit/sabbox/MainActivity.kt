@@ -25,8 +25,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -322,18 +327,58 @@ fun SabboxScreen(
                     }
                 }
 
-                Row {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     val context = LocalContext.current
-                    IconButton(onClick = { ChatExportHelper.exportChatThread(context, activeThread) }) {
-                        Text("📤", style = MaterialTheme.typography.titleLarge)
+
+                    IconButton(
+                        onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(SabSurfaceElevated)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Exporter le chat",
+                            tint = SabAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
-                    IconButton(onClick = { showModelGuide = true }) {
-                        Text("ℹ️", style = MaterialTheme.typography.titleLarge)
+
+                    IconButton(
+                        onClick = { showModelGuide = true },
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(SabSurfaceElevated)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Guide des modèles",
+                            tint = SabAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
-                    IconButton(onClick = onOpenSettings) {
-                        Text("⚙️", style = MaterialTheme.typography.titleLarge)
+
+                    IconButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(SabSurfaceElevated)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Paramètres",
+                            tint = SabAccent,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
+
             }
 
 
