@@ -326,60 +326,8 @@ fun SabboxScreen(
                         }
                     }
                 }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val context = LocalContext.current
-
-                    IconButton(
-                        onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(SabSurfaceElevated)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "Exporter le chat",
-                            tint = SabAccent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { showModelGuide = true },
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(SabSurfaceElevated)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = "Guide des modèles",
-                            tint = SabAccent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier
-                            .size(38.dp)
-                            .clip(CircleShape)
-                            .background(SabSurfaceElevated)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Paramètres",
-                            tint = SabAccent,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-
             }
+
 
 
 
@@ -429,48 +377,106 @@ fun SabboxScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Input Column with Model Chip (OpenCode Style)
+            // Input Column with Model Chip & Action Icons
             Column(modifier = Modifier.fillMaxWidth()) {
-                Box {
-                    Surface(
-                        color = SabAccentSoft,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier
-                            .border(1.dp, SabAccent, MaterialTheme.shapes.small)
-                            .clickable { chipMenuExpanded = true }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box {
+                        Surface(
+                            color = SabAccentSoft,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                                .clickable { chipMenuExpanded = true }
                         ) {
-                            Text("⚡ $currentModel ▾", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("⚡ $currentModel ▾", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                            }
                         }
-                    }
 
-                    DropdownMenu(
-                        expanded = chipMenuExpanded,
-                        onDismissRequest = { chipMenuExpanded = false }
-                    ) {
-                        BrainProvider.entries.forEach { p ->
-                            Text(
-                                p.displayName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SabTextMuted,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                            )
-                            p.getModels().forEach { model ->
-                                DropdownMenuItem(
-                                    text = { Text(model, color = if (p == currentProvider && model == currentModel) SabAccentText else SabTextPrimary) },
-                                    onClick = {
-                                        currentProvider = p
-                                        currentModel = model
-                                        chipMenuExpanded = false
-                                    }
+                        DropdownMenu(
+                            expanded = chipMenuExpanded,
+                            onDismissRequest = { chipMenuExpanded = false }
+                        ) {
+                            BrainProvider.entries.forEach { p ->
+                                Text(
+                                    p.displayName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = SabTextMuted,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                                 )
+                                p.getModels().forEach { model ->
+                                    DropdownMenuItem(
+                                        text = { Text(model, color = if (p == currentProvider && model == currentModel) SabAccentText else SabTextPrimary) },
+                                        onClick = {
+                                            currentProvider = p
+                                            currentModel = model
+                                            chipMenuExpanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
+
+                    // Action Icons Row at the Bottom (Export, Guide, Settings)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(SabSurfaceElevated)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Exporter le chat",
+                                tint = SabAccent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+
+                        IconButton(
+                            onClick = { showModelGuide = true },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(SabSurfaceElevated)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Info,
+                                contentDescription = "Guide des modèles",
+                                tint = SabAccent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+
+                        IconButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(SabSurfaceElevated)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = "Paramètres",
+                                tint = SabAccent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
+
 
                 Spacer(Modifier.height(6.dp))
 
