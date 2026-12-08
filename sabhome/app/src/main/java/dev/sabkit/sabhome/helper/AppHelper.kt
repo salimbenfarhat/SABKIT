@@ -1,11 +1,15 @@
 package dev.sabkit.sabhome.helper
 
 import android.app.WallpaperManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.widget.Toast
 import dev.sabkit.sabhome.R
 
@@ -70,6 +74,7 @@ object AppHelper {
     }
 
     fun applySablabWallpaperToLockScreen(context: Context): Boolean {
+        saveWallpaperToPublicGallery(context)
         return try {
             val wallpaperManager = WallpaperManager.getInstance(context)
             val bitmap = BitmapFactory.decodeResource(
@@ -85,6 +90,27 @@ object AppHelper {
         } catch (e: Exception) {
             e.printStackTrace()
             false
+        }
+    }
+
+    fun saveWallpaperToPublicGallery(context: Context): Uri? {
+        return try {
+            val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.sabhome_wallpaper)
+            val contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, "SABLAB_Wallpaper.png")
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SABKIT")
+            }
+            val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+            if (uri != null) {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                }
+            }
+            uri
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
     }
 }

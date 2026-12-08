@@ -1,12 +1,18 @@
 package dev.sabkit.sabbox
 
+import android.app.Activity
 import android.content.Context
+
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -20,11 +26,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import java.util.Locale
+
 
 enum class Screen { CHAT, SETTINGS }
 
@@ -184,11 +193,24 @@ fun SabboxScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
+    var showModelGuide by remember { mutableStateOf(false) }
+
+    val speechLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val spokenText = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            if (!spokenText.isNullOrBlank()) {
+                input = if (input.isBlank()) spokenText else "$input $spokenText"
+            }
+        }
+    }
+
     val currentMessages = if (isIncognitoMode) incognitoMessages else activeThread.messages
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header with Drawer Toggle, Title, Incognito Badge / Profile Selector & Settings Icon
+            // Header with Drawer Toggle, Title, Incognito Badge / Profile Selector, Guide & Settings Icon
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -276,10 +298,16 @@ fun SabboxScreen(
                     }
                 }
 
-                IconButton(onClick = onOpenSettings) {
-                    Text("⚙️", style = MaterialTheme.typography.titleLarge)
+                Row {
+                    IconButton(onClick = { showModelGuide = true }) {
+                        Text("ℹ️", style = MaterialTheme.typography.titleLarge)
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Text("⚙️", style = MaterialTheme.typography.titleLarge)
+                    }
                 }
             }
+
 
             Spacer(Modifier.height(8.dp))
 
@@ -373,6 +401,31 @@ fun SabboxScreen(
                 Spacer(Modifier.height(6.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    val context = LocalContext.current
+
+                    IconButton(
+                        onClick = {
+                            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.FRANCE.language)
+                                putExtra(RecognizerIntent.EXTRA_PROMPT, "Parlez à SABBOX...")
+                            }
+                            try {
+                                speechLauncher.launch(intent)
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "La dictée vocale n'est pas disponible.", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(SabSurfaceElevated)
+                    ) {
+                        Text("🎙️", style = MaterialTheme.typography.titleMedium)
+                    }
+
+                    Spacer(Modifier.width(6.dp))
+
                     OutlinedTextField(
                         value = input,
                         onValueChange = { input = it },
@@ -391,10 +444,9 @@ fun SabboxScreen(
                         shape = MaterialTheme.shapes.small
                     )
                     Spacer(Modifier.width(8.dp))
-                    // Pass Context properly
-                    val context = LocalContext.current
                     Button(
                         onClick = {
+
                             val q = input.trim()
                             if (q.isNotEmpty() && !loading) {
                                 val activeProvider = currentProvider
@@ -458,6 +510,12 @@ fun SabboxScreen(
                     }
                 }
             }
+        }
+
+        if (showModelGuide) {
+            ModelGuideDialog(
+                onDismiss = { showModelGuide = false }
+            )
         }
     }
 }
