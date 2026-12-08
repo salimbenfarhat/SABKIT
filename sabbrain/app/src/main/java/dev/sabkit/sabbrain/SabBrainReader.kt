@@ -11,7 +11,14 @@ data class SabBrainDocument(
     val type: SabBrainDocType,
     val content: String,
     val lastModified: Long
-)
+) {
+    val tags: List<String>
+        get() = Regex("#([a-zA-Z0-9_\\-]+)")
+            .findAll(content)
+            .map { it.groupValues[1] }
+            .distinct()
+            .toList()
+}
 
 class SabBrainReader(private val context: Context) {
 
@@ -33,6 +40,7 @@ class SabBrainReader(private val context: Context) {
         File(racineFolder, "00-identite.md").writeText(
             """
             # Identité & Valeurs SABKIT
+            #identite #racine #souverain
             - Nom de l'utilisateur : Salim
             - Vision : Second cerveau personnel, souverain et open-source.
             - Principes : Souveraineté, Local-first, Validation humaine, Modulaire, 100% en Français.
@@ -42,6 +50,7 @@ class SabBrainReader(private val context: Context) {
         File(savoirFolder, "projets-sabkit.md").writeText(
             """
             # Fiche Projets SABKIT
+            #projet #sabkit #dev
             - SABBOX : Chatbox & Orchestrateur central
             - SABHOME : Launcher Android sur-mesure
             - SABFORGE : VPS & Cerveau auto-hébergé
@@ -52,6 +61,7 @@ class SabBrainReader(private val context: Context) {
         File(milieuFolder, "contexte-actuel.md").writeText(
             """
             # Contexte de développement
+            #contexte #android #sabbox
             - Développement actif de SABBOX v0 et SABBRAIN v0.
             - Intégration multi-modules sous Android Studio.
             """.trimIndent()
@@ -84,14 +94,43 @@ class SabBrainReader(private val context: Context) {
         return docs
     }
 
-    fun searchDocuments(query: String): List<SabBrainDocument> {
+    fun getAllTags(): List<String> {
+        return loadAllDocuments().flatMap { it.tags }.distinct().sorted()
+    }
+
+    fun searchDocuments(query: String, selectedTag: String? = null): List<SabBrainDocument> {
         val all = loadAllDocuments()
-        if (query.isBlank()) return all
-        val q = query.trim().lowercase()
-        return all.filter { doc ->
-            doc.fileName.lowercase().contains(q) ||
-            doc.relativePath.lowercase().contains(q) ||
-            doc.content.lowercase().contains(q)
+        var result = all
+
+        if (!selectedTag.isNullOrBlank()) {
+            result = result.filter { doc -> doc.tags.contains(selectedTag) }
+        }
+
+        if (query.isNotBlank()) {
+            val q = query.trim().lowercase()
+            result = result.filter { doc ->
+                doc.fileName.lowercase().contains(q) ||
+                doc.relativePath.lowercase().contains(q) ||
+                doc.content.lowercase().contains(q)
+            }
+        }
+
+        return result
+    }
+
+    fun renameDocument(relativePath: String, newTitle: String): Boolean {
+        return try {
+            val brainDir = getBrainDirectory()
+            val file = File(brainDir, relativePath)
+            if (!file.exists()) return false
+
+            val sanitizedTitle = newTitle.trim().replace(Regex("[^a-zA-Z0-9àâçéèêëîïôûùüÿñæœ_\\- ]"), "").replace(" ", "-").lowercase()
+            val newFileName = if (sanitizedTitle.endsWith(".md")) sanitizedTitle else "$sanitizedTitle.md"
+            val targetFile = File(file.parentFile, newFileName)
+
+            file.renameTo(targetFile)
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -110,7 +149,6 @@ class SabBrainReader(private val context: Context) {
             }
             val targetFolder = File(brainDir, folderName).apply { if (!exists()) mkdirs() }
 
-            // Delete old file if folder/name changed
             if (existingRelPath != null) {
                 val oldFile = File(brainDir, existingRelPath)
                 if (oldFile.exists()) oldFile.delete()

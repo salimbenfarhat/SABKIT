@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,12 +61,21 @@ fun SabbrainScreen() {
     val context = LocalContext.current
     val brainReader = remember { SabBrainReader(context) }
     var searchQuery by remember { mutableStateOf("") }
+    var selectedTag by remember { mutableStateOf<String?>(null) }
+
     var documents by remember { mutableStateOf(brainReader.loadAllDocuments()) }
     var selectedDoc by remember { mutableStateOf<SabBrainDocument?>(null) }
 
     var showEditDialog by remember { mutableStateOf(false) }
     var editingDoc by remember { mutableStateOf<SabBrainDocument?>(null) }
+    var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+
+    val allTags = remember(documents) { brainReader.getAllTags() }
+
+    fun refreshDocs() {
+        documents = brainReader.searchDocuments(searchQuery, selectedTag)
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -93,6 +102,7 @@ fun SabbrainScreen() {
                     TextButton(
                         onClick = {
                             searchQuery = ""
+                            selectedTag = null
                             documents = brainReader.loadAllDocuments()
                         }
                     ) {
@@ -137,8 +147,11 @@ fun SabbrainScreen() {
                                 Text("🎥 Prompter", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
 
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(4.dp))
 
+                            TextButton(onClick = { showRenameDialog = true }) {
+                                Text("Renommer", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
+                            }
                             TextButton(
                                 onClick = {
                                     editingDoc = doc
@@ -180,6 +193,26 @@ fun SabbrainScreen() {
                         }
                     }
 
+                    if (doc.tags.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            doc.tags.forEach { tag ->
+                                Surface(
+                                    color = SabSurfaceElevated,
+                                    shape = RoundedCornerShape(4.dp),
+                                    modifier = Modifier.border(1.dp, SabBorder, RoundedCornerShape(4.dp))
+                                ) {
+                                    Text(
+                                        "#$tag",
+                                        color = SabAccentText,
+                                        fontSize = 11.sp,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     Spacer(Modifier.height(12.dp))
 
                     Surface(
@@ -213,12 +246,12 @@ fun SabbrainScreen() {
                     }
                 }
             } else {
-                // List Mode with Global Search Bar
+                // Search Bar
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { query ->
                         searchQuery = query
-                        documents = brainReader.searchDocuments(query)
+                        refreshDocs()
                     },
                     placeholder = { Text("Rechercher dans les notes...", color = SabTextMuted) },
                     singleLine = true,
@@ -230,6 +263,58 @@ fun SabbrainScreen() {
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                // Tag Chips Filter Row (Issue #22)
+                if (allTags.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        item {
+                            Surface(
+                                color = if (selectedTag == null) SabAccent else SabSurfaceElevated,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .border(1.dp, SabAccent, RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        selectedTag = null
+                                        refreshDocs()
+                                    }
+                            ) {
+                                Text(
+                                    "Tous",
+                                    color = if (selectedTag == null) Color.Black else SabTextPrimary,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+
+                        items(allTags) { tag ->
+                            val isSelected = selectedTag == tag
+                            Surface(
+                                color = if (isSelected) SabAccent else SabSurfaceElevated,
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .border(1.dp, if (isSelected) SabAccent else SabBorder, RoundedCornerShape(12.dp))
+                                    .clickable {
+                                        selectedTag = if (isSelected) null else tag
+                                        refreshDocs()
+                                    }
+                            ) {
+                                Text(
+                                    "#$tag",
+                                    color = if (isSelected) Color.Black else SabAccentText,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(12.dp))
 
@@ -262,6 +347,19 @@ fun SabbrainScreen() {
                                         style = MaterialTheme.typography.bodySmall,
                                         color = SabTextMuted
                                     )
+
+                                    if (doc.tags.isNotEmpty()) {
+                                        Spacer(Modifier.height(4.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            doc.tags.take(3).forEach { tag ->
+                                                Text(
+                                                    "#$tag",
+                                                    color = SabAccentText,
+                                                    fontSize = 10.sp
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -315,13 +413,31 @@ fun SabbrainScreen() {
                     existingRelPath = editingDoc?.relativePath
                 )
                 if (success) {
-                    searchQuery = ""
-                    documents = brainReader.loadAllDocuments()
+                    refreshDocs()
                     selectedDoc = documents.find { it.fileName.contains(title.trim().lowercase().replace(" ", "-")) }
                     showEditDialog = false
                     Toast.makeText(context, "Note enregistrée avec succès !", Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(context, "Échec de l'enregistrement de la note.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
+    }
+
+    if (showRenameDialog && selectedDoc != null) {
+        val docToRename = selectedDoc!!
+        RenameNoteDialog(
+            currentTitle = docToRename.fileName.removeSuffix(".md"),
+            onDismiss = { showRenameDialog = false },
+            onRename = { newTitle ->
+                val success = brainReader.renameDocument(docToRename.relativePath, newTitle)
+                if (success) {
+                    refreshDocs()
+                    selectedDoc = documents.find { it.fileName.contains(newTitle.trim().lowercase().replace(" ", "-")) }
+                    showRenameDialog = false
+                    Toast.makeText(context, "Note renommée avec succès !", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Échec du renommage.", Toast.LENGTH_SHORT).show()
                 }
             }
         )
@@ -338,8 +454,7 @@ fun SabbrainScreen() {
                     onClick = {
                         val success = brainReader.deleteDocument(docToDelete.relativePath)
                         if (success) {
-                            searchQuery = ""
-                            documents = brainReader.loadAllDocuments()
+                            refreshDocs()
                             selectedDoc = null
                             showDeleteConfirmDialog = false
                             Toast.makeText(context, "Note supprimée.", Toast.LENGTH_SHORT).show()
@@ -359,6 +474,46 @@ fun SabbrainScreen() {
             containerColor = SabSurfaceElevated
         )
     }
+}
+
+@Composable
+fun RenameNoteDialog(
+    currentTitle: String,
+    onDismiss: () -> Unit,
+    onRename: (newTitle: String) -> Unit
+) {
+    var newTitle by remember { mutableStateOf(currentTitle) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Renommer la note", color = SabTextPrimary) },
+        text = {
+            OutlinedTextField(
+                value = newTitle,
+                onValueChange = { newTitle = it },
+                label = { Text("Nouveau titre", color = SabTextMuted) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (newTitle.isNotBlank()) {
+                        onRename(newTitle)
+                    }
+                }
+            ) {
+                Text("Renommer", color = SabAccentText)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Annuler", color = SabTextMuted)
+            }
+        },
+        containerColor = SabSurfaceElevated
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
