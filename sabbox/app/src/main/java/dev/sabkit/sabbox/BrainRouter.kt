@@ -9,6 +9,7 @@ object BrainRouter {
     fun get(provider: BrainProvider): Brain = when (provider) {
         BrainProvider.GEMINI -> GeminiBrain
         BrainProvider.GROQ -> GroqBrain
+        BrainProvider.LOCAL -> LocalBrain
     }
 
     suspend fun askWithRagContext(
@@ -24,6 +25,7 @@ object BrainRouter {
         val apiKey = when (provider) {
             BrainProvider.GEMINI -> settingsManager.geminiApiKey
             BrainProvider.GROQ -> settingsManager.groqApiKey
+            BrainProvider.LOCAL -> ""
         }
 
         // 1. Recherche RAG dans SABBRAIN
@@ -74,6 +76,7 @@ object BrainRouter {
         val apiKey = when (provider) {
             BrainProvider.GEMINI -> settingsManager.geminiApiKey
             BrainProvider.GROQ -> settingsManager.groqApiKey
+            BrainProvider.LOCAL -> ""
         }
 
         val relevantNotes = retriever.search(question, maxResults = 3)
