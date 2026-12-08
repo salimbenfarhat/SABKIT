@@ -3,9 +3,7 @@ package dev.sabkit.sabhome.ui
 import android.content.Intent
 import android.provider.Settings
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,18 +32,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.MovieFilter
 import androidx.compose.material.icons.filled.NoteAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
-
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,7 +73,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -95,12 +99,12 @@ import dev.sabkit.sabhome.SabTextPrimary
 import dev.sabkit.sabhome.SabTextSecondary
 import dev.sabkit.sabhome.helper.AppHelper
 import dev.sabkit.sabhome.helper.AppInfo
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-import androidx.compose.ui.layout.ContentScale
 
 enum class LauncherScreen { LOCK, HOME, ALL_APPS }
 
@@ -121,12 +125,12 @@ fun SabHomeWallpaperBackground(content: @Composable () -> Unit) {
     }
 }
 
-
 @Composable
 fun SabHomeScreen() {
     val context = LocalContext.current
     var currentScreen by remember { mutableStateOf(LauncherScreen.HOME) }
     var installedApps by remember { mutableStateOf(emptyList<AppInfo>()) }
+
     val timeFormat = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
     val dateFormat = remember { SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE) }
     val initialNow = remember { Date() }
@@ -143,14 +147,14 @@ fun SabHomeScreen() {
         }
     }
 
-    androidx.activity.compose.BackHandler(enabled = currentScreen != LauncherScreen.HOME) {
+    BackHandler(enabled = currentScreen != LauncherScreen.HOME) {
         currentScreen = LauncherScreen.HOME
     }
 
     LaunchedEffect(Unit) {
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             val apps = AppHelper.getInstalledApps(context)
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            withContext(Dispatchers.Main) {
                 installedApps = apps
             }
         }
@@ -163,8 +167,6 @@ fun SabHomeScreen() {
             delay(1000L)
         }
     }
-
-
 
     SabHomeWallpaperBackground {
         when (currentScreen) {
@@ -231,7 +233,7 @@ fun LockScreenView(
                 Image(
                     painter = painterResource(id = R.drawable.logo_sablab_gold_on_transparent),
                     contentDescription = "Logo SABLAB Gold",
-                    modifier = Modifier.height(72.dp)
+                    modifier = Modifier.height(84.dp)
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -288,6 +290,7 @@ fun HomeMainLayout(
     onLockScreen: () -> Unit
 ) {
     val context = LocalContext.current
+    val pagerState = rememberPagerState(pageCount = { 2 })
 
     Scaffold(
         containerColor = Color.Transparent
@@ -304,7 +307,7 @@ fun HomeMainLayout(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Official SABLAB Logo & Digital Clock Hero Section
+                // Official SABLAB Logo & Digital Clock Hero Section (Prominent Centered Logo)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -314,18 +317,19 @@ fun HomeMainLayout(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         Image(
                             painter = painterResource(id = R.drawable.logo_sablab_white_on_transparent),
-                            contentDescription = "Logo SABLAB",
-                            modifier = Modifier.height(32.dp)
+                            contentDescription = "Logo SABLAB Grand",
+                            modifier = Modifier
+                                .height(56.dp)
+                                .align(Alignment.Center)
                         )
 
-                        IconButton(onClick = onLockScreen) {
+                        IconButton(
+                            onClick = onLockScreen,
+                            modifier = Modifier.align(Alignment.TopEnd)
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = "Verrouiller Écran",
@@ -334,12 +338,12 @@ fun HomeMainLayout(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
                     Text(
                         text = currentTimeString.ifEmpty { "--:--" },
                         style = MaterialTheme.typography.displayLarge.copy(
-                            fontSize = 52.sp,
+                            fontSize = 54.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = SabAccent
                         )
@@ -356,7 +360,7 @@ fun HomeMainLayout(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                // Section 1: SABKIT Core Applications Showcase
+                // Section 1: SABKIT Core Applications Showcase (Swipable Horizontal Pager)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -372,46 +376,109 @@ fun HomeMainLayout(
                     )
 
                     Text(
-                        text = "Souverain & Modulaire",
+                        text = "Glisser ◄ ► pour défiler",
                         style = MaterialTheme.typography.bodySmall.copy(color = SabTextMuted)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                // Grid of the 4 SABKIT Apps
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SabkitAppCard(
-                            title = "SABBOX",
-                            subtitle = "Chatbox & Orchestrateur IA",
-                            icon = Icons.Default.SmartToy,
-                            modifier = Modifier.weight(1f),
-                            onLaunch = { AppHelper.launchSabkitApp(context, "sabbox") }
-                        )
-                        SabkitAppCard(
-                            title = "SABBRAIN",
-                            subtitle = "Second Cerveau Markdown",
-                            icon = Icons.Default.Psychology,
-                            modifier = Modifier.weight(1f),
-                            onLaunch = { AppHelper.launchSabkitApp(context, "sabbrain") }
-                        )
+                // Swipable App Grid Pager
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxWidth()
+                ) { page ->
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (page == 0) {
+                            // Page 0: Core Apps (SABBOX, SABBRAIN, SABPROMPTER, SABNOTES)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                SabkitAppCard(
+                                    title = "SABBOX",
+                                    subtitle = "Chatbox & Orchestrateur IA",
+                                    icon = Icons.Default.SmartToy,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { AppHelper.launchSabkitApp(context, "sabbox") }
+                                )
+                                SabkitAppCard(
+                                    title = "SABBRAIN",
+                                    subtitle = "Second Cerveau Markdown",
+                                    icon = Icons.Default.Psychology,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { AppHelper.launchSabkitApp(context, "sabbrain") }
+                                )
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                SabkitAppCard(
+                                    title = "SABPROMPTER",
+                                    subtitle = "Téléprompteur Vidéo 1080p",
+                                    icon = Icons.Default.Videocam,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { AppHelper.launchSabkitApp(context, "sabprompter") }
+                                )
+                                SabkitAppCard(
+                                    title = "SABNOTES",
+                                    subtitle = "Capture & Dictée Vocale 🎙️",
+                                    icon = Icons.Default.NoteAdd,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { AppHelper.launchSabkitApp(context, "sabnotes") }
+                                )
+                            }
+                        } else {
+                            // Page 1: Satellites & Extensions (SABFORGE, SABSTUDIO, SABVISION, SABFLOW)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                SabkitAppCard(
+                                    title = "SABFORGE",
+                                    subtitle = "VPS & Serveur Cloud",
+                                    icon = Icons.Default.CloudQueue,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { Toast.makeText(context, "SABFORGE : Serveur VPS connecté", Toast.LENGTH_SHORT).show() }
+                                )
+                                SabkitAppCard(
+                                    title = "SABSTUDIO",
+                                    subtitle = "Studio Création Média",
+                                    icon = Icons.Default.MovieFilter,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { Toast.makeText(context, "SABSTUDIO : Module Média", Toast.LENGTH_SHORT).show() }
+                                )
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                SabkitAppCard(
+                                    title = "SABVISION",
+                                    subtitle = "Analyse Visuelle Multimodale",
+                                    icon = Icons.Default.Visibility,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { AppHelper.launchSabkitApp(context, "sabbox") }
+                                )
+                                SabkitAppCard(
+                                    title = "SABFLOW",
+                                    subtitle = "Automatisation & Workflows",
+                                    icon = Icons.Default.AutoAwesome,
+                                    modifier = Modifier.weight(1f),
+                                    onLaunch = { Toast.makeText(context, "SABFLOW : Workflows actifs", Toast.LENGTH_SHORT).show() }
+                                )
+                            }
+                        }
                     }
+                }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SabkitAppCard(
-                            title = "SABPROMPTER",
-                            subtitle = "Téléprompteur Vidéo 1080p",
-                            icon = Icons.Default.Videocam,
-                            modifier = Modifier.weight(1f),
-                            onLaunch = { AppHelper.launchSabkitApp(context, "sabprompter") }
-                        )
-                        SabkitAppCard(
-                            title = "SABNOTES",
-                            subtitle = "Capture & Dictée Vocale 🎙️",
-                            icon = Icons.Default.NoteAdd,
-                            modifier = Modifier.weight(1f),
-                            onLaunch = { AppHelper.launchSabkitApp(context, "sabnotes") }
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Page Indicator Dots (● ○)
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    repeat(2) { index ->
+                        val active = pagerState.currentPage == index
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .size(if (active) 10.dp else 8.dp)
+                                .clip(CircleShape)
+                                .background(if (active) SabAccent else SabBorder)
                         )
                     }
                 }
@@ -420,11 +487,25 @@ fun HomeMainLayout(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 32.dp, top = 24.dp)
+                    .padding(bottom = 32.dp, top = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Button to open All Apps Page
+                // Return to OS System Home Screen Button
                 Button(
-                    onClick = onOpenAllApps,
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_MAIN).apply {
+                            addCategory(Intent.CATEGORY_HOME)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        try {
+                            context.startActivity(intent)
+                        } catch (_: Exception) {
+                            val settingsIntent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            try { context.startActivity(settingsIntent) } catch (_: Exception) {}
+                        }
+                    },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SabAccent,
                         contentColor = SabOnAccent
@@ -435,21 +516,42 @@ fun HomeMainLayout(
                         .height(52.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Apps,
+                        imageVector = Icons.Default.Home,
                         contentDescription = null,
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Toutes les Applications ($installedAppCount)",
+                        text = "🏠 Revenir à l'Accueil Système (EMUI / OS)",
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                     )
                 }
-            }
 
+                // All Installed Apps Button
+                OutlinedButton(
+                    onClick = onOpenAllApps,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Apps,
+                        contentDescription = null,
+                        tint = SabAccentText,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Toutes les Applications ($installedAppCount)",
+                        color = SabTextPrimary,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                    )
+                }
+            }
         }
     }
 }
@@ -564,7 +666,7 @@ fun AllAppsScreen(
 fun SabkitAppCard(
     title: String,
     subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     modifier: Modifier = Modifier,
     onLaunch: () -> Unit
 ) {
