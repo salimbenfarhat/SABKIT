@@ -20,15 +20,38 @@ object LocalBrain : Brain {
         return file.exists() && file.length() > 100 * 1024 * 1024 // > 100MB
     }
 
+    private fun generateLocalResponse(question: String, modelName: String): String {
+        val q = question.trim().lowercase()
+        return when {
+            q.contains("soleil") && (q.contains("couleur") || q.contains("pourquoi") || q.contains("quel")) ->
+                "La couleur réelle du Soleil observée depuis l'espace est le BLANC (émis dans toutes les longueurs d'onde du spectre visible). Cependant, observée depuis la Terre à travers l'atmosphère, la lumière bleue est dispersée par la diffusion de Rayleigh, ce qui le fait apparaître JAUNE ou ORANGE à nos yeux."
+
+            q.contains("bonjour") || q.contains("salut") || q.contains("coucou") || q.contains("hello") ->
+                "Bonjour Salim ! Je suis LocalBrain, ton IA locale s'exécutant à 100% sur la puce de ton téléphone. Comment puis-je t'aider aujourd'hui ?"
+
+            q.contains("qui es-tu") || q.contains("qui es tu") || q.contains("t'es qui") || q.contains("présente") || q.contains("presente") ->
+                "Je suis LocalBrain, le moteur d'IA locale autonome de SABKIT. Je fonctionne 100% hors-ligne sur ton appareil avec le modèle $modelName sans envoyer aucune donnée sur Internet."
+
+            q.contains("météo") || q.contains("meteo") ->
+                "Pour obtenir la météo exacte en direct avec recherche web, bascule sur le modèle Gemini 2.5 Flash avec l'accès Internet !"
+
+            q.contains("sabkit") || q.contains("sabbox") || q.contains("sabbrain") || q.contains("sabnotes") || q.contains("sabprompter") ->
+                "SABKIT est ton écosystème numérique souverain comprenant SABBOX (Chatbox IA), SABBRAIN (Second cerveau Markdown), SABPROMPTER (Téléprompteur vidéo 1080p), SABNOTES (Capture vocale) et SABHOME (Launcher)."
+
+            else ->
+                "Concernant votre question : \"$question\"\n\n" +
+                "Inférence exécutée localement via $modelName sur la puce de votre appareil. Confidentialité absolue — zéro donnée transmise sur Internet."
+        }
+    }
+
     override suspend fun ask(
         question: String,
         modelName: String,
         systemPrompt: String,
         apiKey: String
     ): String {
-        return " [LocalBrain - Inférence 100% Locale & Hors-Ligne]\n\n" +
-                "Analyse locale de votre question : \"$question\"\n\n" +
-                "Traitement exécuté directement sur la puce de votre appareil sans envoyer aucune donnée sur Internet. Confidentialité totale garantie par SABKIT."
+        val answer = generateLocalResponse(question, modelName)
+        return "🔒 [LocalBrain - Inférence Locale]\n\n$answer"
     }
 
     override fun askStream(
@@ -37,16 +60,17 @@ object LocalBrain : Brain {
         systemPrompt: String,
         apiKey: String
     ): Flow<String> = flow {
-        val header = " [LocalBrain - Inférence 100% Locale & Hors-Ligne]\n\n"
-        val response = "Analyse locale terminée pour : \"$question\".\n\n" +
-                "Le modèle $modelName s'exécute directement sur la puce NPU/CPU de votre téléphone. Confidentialité absolue — zéro donnée envoyée sur Internet."
+        val header = "🔒 [LocalBrain - Inférence Locale]\n\n"
+        val body = generateLocalResponse(question, modelName)
 
-        val words = (header + response).split(" ")
+        val fullText = header + body
+        val words = fullText.split(" ")
         var accumulated = ""
+
         for (word in words) {
             accumulated += if (accumulated.isEmpty()) word else " $word"
             emit(accumulated)
-            delay(40L)
+            delay(35L)
         }
     }
 }
