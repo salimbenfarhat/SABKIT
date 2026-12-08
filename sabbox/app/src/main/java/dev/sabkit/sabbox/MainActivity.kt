@@ -139,6 +139,20 @@ fun MainApp(
                         historyManager = historyManager,
                         activeThreadId = activeThread.id,
                         isIncognitoActive = isIncognitoMode,
+                        isDarkMode = isDarkMode,
+                        onToggleTheme = onToggleTheme,
+                        onOpenGuide = {
+                            scope.launch { drawerState.close() }
+                            // Open model guide
+                        },
+                        onOpenSettings = {
+                            scope.launch { drawerState.close() }
+                            currentScreen = Screen.SETTINGS
+                        },
+                        onExportChat = {
+                            scope.launch { drawerState.close() }
+                            ChatExportHelper.exportChatThread(context, activeThread)
+                        },
                         onIncognitoToggled = { active ->
                             isIncognitoMode = active
                             if (active) {
@@ -184,6 +198,7 @@ fun MainApp(
             }
         }
         Screen.SETTINGS -> {
+
             SettingsScreen(
                 onBackClicked = { currentScreen = Screen.CHAT },
                 onClearHistoryClicked = {
@@ -396,122 +411,50 @@ fun SabboxScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Input Column with Model Chip & Action Icons
+            // Input Column with Model Chip
             Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box {
-                        Surface(
-                            color = SabAccentSoft,
-                            shape = MaterialTheme.shapes.small,
-                            modifier = Modifier
-                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
-                                .clickable { chipMenuExpanded = true }
+                Box {
+                    Surface(
+                        color = SabAccentSoft,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                            .clickable { chipMenuExpanded = true }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text("⚡ $currentModel ▾", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
-                            }
-                        }
-
-                        DropdownMenu(
-                            expanded = chipMenuExpanded,
-                            onDismissRequest = { chipMenuExpanded = false }
-                        ) {
-                            BrainProvider.entries.forEach { p ->
-                                Text(
-                                    p.displayName,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = SabTextMuted,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                )
-                                p.getModels().forEach { model ->
-                                    DropdownMenuItem(
-                                        text = { Text(model, color = if (p == currentProvider && model == currentModel) SabAccentText else SabTextPrimary) },
-                                        onClick = {
-                                            currentProvider = p
-                                            currentModel = model
-                                            chipMenuExpanded = false
-                                        }
-                                    )
-                                }
-                            }
+                            Text("⚡ $currentModel ▾", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
                         }
                     }
 
-                    // Action Icons Row at the Bottom (Export, Guide, Settings)
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    DropdownMenu(
+                        expanded = chipMenuExpanded,
+                        onDismissRequest = { chipMenuExpanded = false }
                     ) {
-                        IconButton(
-                            onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(SabSurfaceElevated)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = "Exporter le chat",
-                                tint = SabAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-
-                        IconButton(
-                            onClick = { showModelGuide = true },
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(SabSurfaceElevated)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = "Guide des modèles",
-                                tint = SabAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-
-                        IconButton(
-                            onClick = onToggleTheme,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(SabSurfaceElevated)
-                        ) {
+                        BrainProvider.entries.forEach { p ->
                             Text(
-                                if (isDarkMode) "☀️" else "🌙",
-                                fontSize = 16.sp
+                                p.displayName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SabTextMuted,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                             )
-                        }
-
-
-                        IconButton(
-                            onClick = onOpenSettings,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(SabSurfaceElevated)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Paramètres",
-                                tint = SabAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
+                            p.getModels().forEach { model ->
+                                DropdownMenuItem(
+                                    text = { Text(model, color = if (p == currentProvider && model == currentModel) SabAccentText else SabTextPrimary) },
+                                    onClick = {
+                                        currentProvider = p
+                                        currentModel = model
+                                        chipMenuExpanded = false
+                                    }
+                                )
+                            }
                         }
                     }
                 }
 
-
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
 
                 if (attachedImageBitmap != null) {
                     Surface(
@@ -545,18 +488,19 @@ fun SabboxScreen(
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Minimalist Input Row (Camera & Mic without circles + 1:1 Height Send Button)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     IconButton(
                         onClick = { imagePickerLauncher.launch("image/*") },
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(SabSurfaceElevated)
+                        modifier = Modifier.size(36.dp)
                     ) {
-                        Text("📷", style = MaterialTheme.typography.titleMedium)
+                        Text("📷", fontSize = 18.sp)
                     }
-
-                    Spacer(Modifier.width(4.dp))
 
                     IconButton(
                         onClick = {
@@ -571,20 +515,19 @@ fun SabboxScreen(
                                 Toast.makeText(context, "La dictée vocale n'est pas disponible.", Toast.LENGTH_SHORT).show()
                             }
                         },
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(SabSurfaceElevated)
+                        modifier = Modifier.size(36.dp)
                     ) {
-                        Text("🎙️", style = MaterialTheme.typography.titleMedium)
+                        Text("🎙️", fontSize = 18.sp)
                     }
 
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(4.dp))
 
                     OutlinedTextField(
                         value = input,
                         onValueChange = { input = it },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
                         placeholder = { Text("Ta question...", color = SabTextMuted) },
                         enabled = !loading,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -598,7 +541,9 @@ fun SabboxScreen(
                         ),
                         shape = MaterialTheme.shapes.small
                     )
+
                     Spacer(Modifier.width(8.dp))
+
                     Button(
                         onClick = {
                             val q = input.trim()
@@ -686,24 +631,27 @@ fun SabboxScreen(
                             containerColor = SabAccent,
                             contentColor = SabOnAccent
                         ),
-                        shape = MaterialTheme.shapes.small
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.height(50.dp)
                     ) {
-                        Text("➤", color = SabOnAccent)
+                        Text("➤", color = SabOnAccent, fontSize = 16.sp)
                     }
-
                 }
             }
-        }
 
-        if (showModelGuide) {
-            ModelGuideDialog(
-                onDismiss = { showModelGuide = false }
-            )
+            if (showModelGuide) {
+                ModelGuideDialog(
+                    onDismiss = { showModelGuide = false }
+                )
+            }
         }
     }
 }
-
 fun exportResponseToSabPrompter(context: Context, responseText: String) {
+
+
+
+
     val intent = Intent("dev.sabkit.sabprompter.IMPORT").apply {
         setPackage("dev.sabkit.sabprompter")
         putExtra(Intent.EXTRA_TITLE, "Script IA SABBOX")

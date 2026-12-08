@@ -5,11 +5,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -18,6 +25,11 @@ fun HistoryDrawerContent(
     historyManager: HistoryManager,
     activeThreadId: String?,
     isIncognitoActive: Boolean,
+    isDarkMode: Boolean,
+    onToggleTheme: () -> Unit,
+    onOpenGuide: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onExportChat: () -> Unit,
     onIncognitoToggled: (Boolean) -> Unit,
     onThreadSelected: (ChatThread) -> Unit,
     onNewThreadClicked: () -> Unit,
@@ -208,6 +220,94 @@ fun HistoryDrawerContent(
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+            HorizontalDivider(color = SabBorder)
+            Spacer(Modifier.height(12.dp))
+
+            // Sidebar Footer Action Menu (Clean & Ergonomic)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Surface(
+                    color = SabSurfaceElevated,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onExportChat()
+                            onCloseDrawer()
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, tint = SabAccent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("Exporter la discussion", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                    }
+                }
+
+                Surface(
+                    color = SabSurfaceElevated,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onOpenGuide()
+                            onCloseDrawer()
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Info, contentDescription = null, tint = SabAccent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("Guide des modèles IA", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                    }
+                }
+
+                Surface(
+                    color = SabSurfaceElevated,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggleTheme() }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (isDarkMode) "☀️" else "🌙", fontSize = 16.sp)
+                            Spacer(Modifier.width(10.dp))
+                            Text(if (isDarkMode) "Thème Clair" else "Thème Sombre", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                        }
+                        Text(if (isDarkMode) "Sombre" else "Clair", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                    }
+                }
+
+                Surface(
+                    color = SabSurfaceElevated,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onOpenSettings()
+                            onCloseDrawer()
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Settings, contentDescription = null, tint = SabAccent, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("Paramètres & Clés API", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
                     }
                 }
             }
