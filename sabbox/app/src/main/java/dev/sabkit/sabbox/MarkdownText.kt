@@ -26,6 +26,7 @@ fun FormattedMessageText(
     modifier: Modifier = Modifier
 ) {
     val blocks = remember(text) { splitMarkdownBlocks(text) }
+    val accentColor = SabAccentText
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         blocks.forEach { block ->
@@ -43,7 +44,7 @@ fun FormattedMessageText(
                                 Text(
                                     block.language.uppercase(),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = SabAccentText,
+                                    color = accentColor,
                                     fontSize = 10.sp
                                 )
                                 Spacer(Modifier.height(4.dp))
@@ -60,8 +61,8 @@ fun FormattedMessageText(
                     }
                 }
                 is MarkdownBlock.Text -> {
-                    val annotated = remember(block.content) {
-                        parseMarkdownToAnnotatedString(block.content, textColor)
+                    val annotated = remember(block.content, textColor, accentColor) {
+                        parseMarkdownToAnnotatedString(block.content, textColor, accentColor)
                     }
                     Text(
                         text = annotated,
@@ -113,7 +114,11 @@ fun splitMarkdownBlocks(markdown: String): List<MarkdownBlock> {
     return blocks
 }
 
-fun parseMarkdownToAnnotatedString(markdown: String, defaultTextColor: Color): AnnotatedString {
+fun parseMarkdownToAnnotatedString(
+    markdown: String,
+    defaultTextColor: Color,
+    accentTextColor: Color
+): AnnotatedString {
     return buildAnnotatedString {
         val lines = markdown.split("\n")
         lines.forEachIndexed { index, line ->
@@ -133,11 +138,11 @@ fun parseMarkdownToAnnotatedString(markdown: String, defaultTextColor: Color): A
             }
 
             val startPos = length
-            parseInlineStyles(processedLine)
+            parseInlineStyles(processedLine, accentTextColor)
             val endPos = length
 
             if (isH1) {
-                addStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, color = SabAccentText), startPos, endPos)
+                addStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, color = accentTextColor), startPos, endPos)
             } else if (isH2) {
                 addStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp, color = defaultTextColor), startPos, endPos)
             } else if (isH3) {
@@ -151,7 +156,7 @@ fun parseMarkdownToAnnotatedString(markdown: String, defaultTextColor: Color): A
     }
 }
 
-private fun AnnotatedString.Builder.parseInlineStyles(line: String) {
+private fun AnnotatedString.Builder.parseInlineStyles(line: String, accentTextColor: Color) {
     val regex = Regex("(\\*\\*.*?\\*\\*)|(\\*.*?\\*)|(`.*?`)")
     var lastIndex = 0
 
@@ -174,8 +179,8 @@ private fun AnnotatedString.Builder.parseInlineStyles(line: String) {
                     SpanStyle(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 13.sp,
-                        background = SabSurfaceHover,
-                        color = SabAccentText
+                        background = Color(0x22888888),
+                        color = accentTextColor
                     )
                 )
                 append(content)

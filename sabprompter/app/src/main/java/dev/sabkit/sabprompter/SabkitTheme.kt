@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -13,48 +14,77 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// SABKIT Brand Tokens
-val SabBrandBlack = Color(0xFF000000)
-val SabBrandWhite = Color(0xFFFFFFFF)
+// SABKIT Brand Core Tokens
+val SabBrandBlack = Color(0xFF0A0A0C)
+val SabBrandWhite = Color(0xFFFAFAFC)
 val SabBrandGold = Color(0xFFD4AF37)
+val SabBrandGoldLight = Color(0xFFB89218)
 
-// Surfaces
-val SabBg = Color(0xFF000000)
-val SabSurface = Color(0xFF121212)
-val SabSurfaceElevated = Color(0xFF1C1C1C)
-val SabSurfaceHover = Color(0xFF282828)
+// Dark Theme Surfaces
+val SabBgDark = Color(0xFF0A0A0C)
+val SabSurfaceDark = Color(0xFF121216)
+val SabSurfaceElevatedDark = Color(0xFF1C1C24)
+
+// Light Theme Surfaces
+val SabBgLight = Color(0xFFF8F9FA)
+val SabSurfaceLight = Color(0xFFFFFFFF)
+val SabSurfaceElevatedLight = Color(0xFFF1F3F5)
 
 // Borders
-val SabBorder = Color(0xFF353535)
-val SabBorderControl = Color(0xFF767676)
+val SabBorderDark = Color(0xFF2E2E38)
+val SabBorderLight = Color(0xFFE9ECEF)
 
-// Text
-val SabTextPrimary = Color(0xFFFFFFFF)
-val SabTextSecondary = Color(0xFFCCCCCC)
-val SabTextMuted = Color(0xFFA3A3A3)
+// Text Colors
+val SabTextPrimaryDark = Color(0xFFF8F9FA)
+val SabTextSecondaryDark = Color(0xFFCED4DA)
+val SabTextMutedDark = Color(0xFF868E96)
 
-// Accent (SABLAB Gold)
-val SabAccent = Color(0xFFD4AF37)
-val SabAccentHover = Color(0xFFE7C65D)
-val SabAccentSoft = Color(0xFF30270F)
-val SabAccentText = Color(0xFFD4AF37)
+val SabTextPrimaryLight = Color(0xFF1A1A1E)
+val SabTextSecondaryLight = Color(0xFF495057)
+val SabTextMutedLight = Color(0xFF868E96)
+
+// Active Theme State Resolvers
+var isDarkThemeGlobal = true
+
+val SabBg: Color @Composable get() = if (isDarkThemeGlobal) SabBgDark else SabBgLight
+val SabSurface: Color @Composable get() = if (isDarkThemeGlobal) SabSurfaceDark else SabSurfaceLight
+val SabSurfaceElevated: Color @Composable get() = if (isDarkThemeGlobal) SabSurfaceElevatedDark else SabSurfaceElevatedLight
+val SabBorder: Color @Composable get() = if (isDarkThemeGlobal) SabBorderDark else SabBorderLight
+val SabBorderControl: Color @Composable get() = if (isDarkThemeGlobal) Color(0xFF4A4A58) else Color(0xFFCED4DA)
+
+val SabTextPrimary: Color @Composable get() = if (isDarkThemeGlobal) SabTextPrimaryDark else SabTextPrimaryLight
+val SabTextSecondary: Color @Composable get() = if (isDarkThemeGlobal) SabTextSecondaryDark else SabTextSecondaryLight
+val SabTextMuted: Color @Composable get() = if (isDarkThemeGlobal) SabTextMutedDark else SabTextMutedLight
+
+val SabAccent = SabBrandGold
+val SabAccentSoft: Color @Composable get() = if (isDarkThemeGlobal) Color(0xFF2E250E) else Color(0xFFFFF9E6)
+val SabAccentText: Color @Composable get() = if (isDarkThemeGlobal) SabBrandGold else SabBrandGoldLight
 val SabOnAccent = Color(0xFF000000)
 
-// Status
-val SabSuccess = Color(0xFFFFFFFF)
-val SabError = Color(0xFFFF4D4D)
-
-private val SabColorScheme = darkColorScheme(
+private val SabDarkColorScheme = darkColorScheme(
     primary = SabAccent,
     onPrimary = SabOnAccent,
-    background = SabBg,
-    onBackground = SabTextPrimary,
-    surface = SabSurface,
-    onSurface = SabTextPrimary,
-    surfaceVariant = SabSurfaceElevated,
-    onSurfaceVariant = SabTextSecondary,
-    outline = SabBorder,
-    outlineVariant = SabBorderControl
+    background = SabBgDark,
+    onBackground = SabTextPrimaryDark,
+    surface = SabSurfaceDark,
+    onSurface = SabTextPrimaryDark,
+    surfaceVariant = SabSurfaceElevatedDark,
+    onSurfaceVariant = SabTextSecondaryDark,
+    outline = SabBorderDark,
+    outlineVariant = SabBorderDark
+)
+
+private val SabLightColorScheme = lightColorScheme(
+    primary = SabAccent,
+    onPrimary = SabOnAccent,
+    background = SabBgLight,
+    onBackground = SabTextPrimaryLight,
+    surface = SabSurfaceLight,
+    onSurface = SabTextPrimaryLight,
+    surfaceVariant = SabSurfaceElevatedLight,
+    onSurfaceVariant = SabTextSecondaryLight,
+    outline = SabBorderLight,
+    outlineVariant = SabBorderLight
 )
 
 private val SabTypography = Typography(
@@ -74,11 +104,17 @@ private val SabShapes = Shapes(
 )
 
 @Composable
-fun SabkitTheme(content: @Composable () -> Unit) {
+fun SabkitTheme(
+    darkTheme: Boolean = isDarkThemeGlobal,
+    content: @Composable () -> Unit
+) {
+    isDarkThemeGlobal = darkTheme
+    val colorScheme = if (darkTheme) SabDarkColorScheme else SabLightColorScheme
+
     MaterialTheme(
-        colorScheme = SabColorScheme,
+        colorScheme = colorScheme,
         typography = SabTypography,
         shapes = SabShapes,
-        content = content
+        content = content,
     )
 }
