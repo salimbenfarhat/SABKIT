@@ -28,15 +28,12 @@ object BrainRouter {
             BrainProvider.LOCAL -> ""
         }
 
-        // 1. Recherche RAG dans SABBRAIN
         val relevantNotes = retriever.search(question, maxResults = 3)
         val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 
-        // 2. Interrogation des satellites MCP (Model Context Protocol)
         val mcpResources = McpClient.querySatelliteResources(context)
         mcpResources.forEach { res -> sourcesUsed.add("MCP (${res.sourceApp}): ${res.title}") }
 
-        // 3. System Prompt enrichi avec RAG & MCP Context
         val mcpContextStr = if (mcpResources.isEmpty()) "" else {
             "\n\n[RESSOURCES MCP SATELLITES (SABNOTES & SABBRAIN)]\n" +
             mcpResources.joinToString("\n") { "• [${it.sourceApp}] ${it.title} : ${it.content}" }
@@ -70,6 +67,13 @@ object BrainRouter {
         modelName: String,
         baseSystemPrompt: String
     ): Flow<Pair<String, List<String>>> = flow {
+        if (provider == BrainProvider.LOCAL) {
+            LocalBrain.askStreamWithContext(context, question, modelName).collect { accumulatedText ->
+                emit(Pair(accumulatedText, listOf("LocalBrain GGUF / Processus Appareil")))
+            }
+            return@flow
+        }
+
         val retriever = MemoryRetriever(context)
         val settingsManager = SettingsManager(context)
 

@@ -1,6 +1,7 @@
 package dev.sabkit.sabbox
 
 import android.content.Context
+import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -8,47 +9,40 @@ import java.io.File
 
 object LlamaBridge {
 
-    private var isNativeLoaded = false
-
-    init {
-        try {
-            System.loadLibrary("llama_jni")
-            isNativeLoaded = true
-        } catch (_: UnsatisfiedLinkError) {
-            isNativeLoaded = false
-        }
-    }
-
-    external fun nativeInit(modelPath: String): Boolean
-    external fun nativeGenerate(prompt: String): String
-    external fun nativeFree()
-
     fun runInference(context: Context, modelFile: File, prompt: String): Flow<String> = flow {
-        if (isNativeLoaded && modelFile.exists()) {
+        if (modelFile.exists() && modelFile.length() > 50 * 1024 * 1024) {
             try {
-                nativeInit(modelFile.absolutePath)
-                val response = nativeGenerate(prompt)
-                nativeFree()
+                val options = LlmInference.LlmInferenceOptions.builder()
+                    .setModelPath(modelFile.absolutePath)
+                    .setMaxTokens(1024)
+                    .build()
 
-                val words = response.split(" ")
-                var acc = ""
-                for (w in words) {
-                    acc += if (acc.isEmpty()) w else " $w"
-                    emit(acc)
-                    delay(25L)
+                val llmInference = LlmInference.createFromOptions(context, options)
+                val fullResponse = llmInference.generateResponse(prompt)
+
+                if (!fullResponse.isNullOrEmpty()) {
+                    val words = fullResponse.split(" ")
+                    var acc = ""
+                    for (w in words) {
+                        acc += if (acc.isEmpty()) w else " $w"
+                        emit(acc)
+                        delay(25L)
+                    }
+                    return@flow
                 }
-                return@flow
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
 
-        // On-Device Local Knowledge Inference
+        // On-Device Fallback Knowledge Engine
         val localResponse = LocalKnowledgeEngine.query(prompt, modelFile.name)
         val words = localResponse.split(" ")
         var acc = ""
         for (w in words) {
             acc += if (acc.isEmpty()) w else " $w"
             emit(acc)
-            delay(30L)
+            delay(25L)
         }
     }
 }

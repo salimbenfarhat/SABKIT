@@ -39,6 +39,15 @@ object LocalBrain : Brain {
         return file.exists() && file.length() > 50 * 1024 * 1024
     }
 
+    fun askStreamWithContext(
+        context: Context,
+        question: String,
+        modelName: String
+    ): Flow<String> {
+        val modelFile = getLocalModelFile(context, modelName)
+        return LlamaBridge.runInference(context, modelFile, question)
+    }
+
     override suspend fun ask(
         question: String,
         modelName: String,
