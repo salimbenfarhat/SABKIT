@@ -236,26 +236,6 @@ fun HistoryDrawerContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            onExportChat()
-                            onCloseDrawer()
-                        }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Share, contentDescription = null, tint = SabAccent, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text("Exporter la discussion", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
-                    }
-                }
-
-                Surface(
-                    color = SabSurfaceElevated,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
                             onOpenGuide()
                             onCloseDrawer()
                         }
@@ -276,6 +256,7 @@ fun HistoryDrawerContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onToggleTheme() }
+
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

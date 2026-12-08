@@ -1,5 +1,6 @@
 package dev.sabkit.sabbox
 
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,7 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
 
 enum class CloudProvider(val displayName: String, val iconResId: Int) {
     GOOGLE_DRIVE("Google Drive", R.drawable.ic_google_drive),
@@ -298,7 +302,64 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(24.dp))
 
+            // Section LOCALBRAIN (MODÈLE LOCAL HORS-LIGNE)
+            Text(
+                "LOCALBRAIN (IA LOCAL HORS-LIGNE)",
+                style = MaterialTheme.typography.labelSmall,
+                color = SabAccentText
+            )
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                color = SabSurface,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, MaterialTheme.shapes.medium)
+            ) {
+                Column(Modifier.padding(14.dp)) {
+                    val isDownloaded = remember { LocalBrain.isModelDownloaded(context) }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Modèle Llama 3.2 1B (GGUF)", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                            Text(
+                                if (isDownloaded) "✓ Modèle prêt sur l'appareil (100% hors-ligne)" else "Inférence locale privée (800 Mo)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isDownloaded) SabAccentText else SabTextMuted
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                val url = "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                try {
+                                    context.startActivity(intent)
+                                    Toast.makeText(context, "Téléchargement du modèle GGUF lancé...", Toast.LENGTH_LONG).show()
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Impossible d'ouvrir le navigateur.", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SabAccent,
+                                contentColor = SabOnAccent
+                            ),
+                            shape = MaterialTheme.shapes.small
+                        ) {
+                            Text(if (isDownloaded) "Re-télécharger" else "Télécharger (800 Mo)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+
             // Section SAUVEGARDE & RESTAURATION
+
             Text(
                 "SAUVEGARDE & RESTAURATION",
                 style = MaterialTheme.typography.labelSmall,

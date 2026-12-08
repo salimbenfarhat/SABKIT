@@ -1,11 +1,23 @@
 package dev.sabkit.sabbox
 
+import android.content.Context
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import java.io.File
 
 object LocalBrain : Brain {
     override val name = "LocalBrain (Hors-Ligne)"
+
+    fun getLocalModelFile(context: Context): File {
+        val modelsDir = File(context.getExternalFilesDir(null), "models").apply { if (!exists()) mkdirs() }
+        return File(modelsDir, "llama-3.2-1b-instruct-q4.gguf")
+    }
+
+    fun isModelDownloaded(context: Context): Boolean {
+        val file = getLocalModelFile(context)
+        return file.exists() && file.length() > 100 * 1024 * 1024 // > 100MB
+    }
 
     override suspend fun ask(
         question: String,

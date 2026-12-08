@@ -367,25 +367,46 @@ fun SabboxScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Sub-header title / Incognito Notice
-            if (isIncognitoMode) {
-                Text(
-                    text = "Mode éphémère — Aucun historique sauvegardé",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SabAccentText,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
-            } else {
-                Text(
-                    text = activeThread.title,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = SabTextMuted,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
+            // Sub-header title & Contextual 1-Tap Export Button
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (isIncognitoMode) {
+                    Text(
+                        text = "Mode éphémère — Aucun historique sauvegardé",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SabAccentText
+                    )
+                } else {
+                    Text(
+                        text = activeThread.title,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SabTextMuted,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    IconButton(
+                        onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Exporter la discussion active",
+                            tint = SabAccent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+
             }
 
             Spacer(Modifier.height(8.dp))
+
 
             // Chat Messages List
             LazyColumn(
