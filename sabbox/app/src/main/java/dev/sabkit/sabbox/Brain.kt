@@ -1,5 +1,7 @@
 package dev.sabkit.sabbox
 
+import kotlinx.coroutines.flow.Flow
+
 enum class BrainProvider(val displayName: String) {
     GEMINI("Gemini"),
     GROQ("Groq");
@@ -15,4 +17,5 @@ enum class BrainProvider(val displayName: String) {
 interface Brain {
     val name: String
     suspend fun ask(question: String, modelName: String, systemPrompt: String = "", apiKey: String = ""): String
+    fun askStream(question: String, modelName: String, systemPrompt: String = "", apiKey: String = ""): Flow<String>
 }

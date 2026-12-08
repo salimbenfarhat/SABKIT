@@ -1,6 +1,8 @@
 package dev.sabkit.sabbox
 
 import android.content.Context
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
 object BrainRouter {
     fun get(provider: BrainProvider): Brain = when (provider) {
@@ -9,8 +11,7 @@ object BrainRouter {
     }
 
     /**
-     * Intercepte la question, l'enrichit avec le contexte RAG (SABBRAIN), et interroge le LLM avec la clé API configurée.
-     * Résout l'Issue #29 (Injection dynamique de contexte) et la configuration dynamique des clés API.
+     * Intercepte la question, l'enrichit avec le contexte RAG (SABBRAIN), et interroge le LLM.
      * 
      * @return Pair(Réponse du LLM, Liste des sources utilisées)
      */
@@ -55,5 +56,49 @@ object BrainRouter {
         val response = brain.ask(question, modelName, augmentedSystemPrompt, apiKey)
 
         return Pair(response, sourcesUsed)
+    }
+
+    /**
+     * Inférence IA en Streaming temps réel avec RAG contextuel.
+     * Émet des paires (Texte accumulé, Liste des sources) au fur et à mesure de l'inférence.
+     */
+    fun askStreamWithRagContext(
+        context: Context,
+        provider: BrainProvider,
+        question: String,
+        modelName: String,
+        baseSystemPrompt: String
+    ): Flow<Pair<String, List<String>>> = flow {
+        val retriever = MemoryRetriever(context)
+        val settingsManager = SettingsManager(context)
+
+        val apiKey = when (provider) {
+            BrainProvider.GEMINI -> settingsManager.geminiApiKey
+            BrainProvider.GROQ -> settingsManager.groqApiKey
+        }
+
+        val relevantNotes = retriever.search(question, maxResults = 3)
+        val sourcesUsed = relevantNotes.map { it.fileName }
+
+        val augmentedSystemPrompt = if (relevantNotes.isEmpty()) {
+            baseSystemPrompt
+        } else {
+            val contextData = relevantNotes.joinToString("\n\n") { note ->
+                "--- ${note.fileName} ---\n${note.content}"
+            }
+            """
+            $baseSystemPrompt
+            
+            [CONTEXTE DOCUMENTAIRE PRIVÉ (SABBRAIN)]
+            Utilise les informations suivantes pour répondre à la question si elles sont pertinentes :
+            
+            $contextData
+            """.trimIndent()
+        }
+
+        val brain = get(provider)
+        brain.askStream(question, modelName, augmentedSystemPrompt, apiKey).collect { accumulatedText ->
+            emit(Pair(accumulatedText, sourcesUsed))
+        }
     }
 }

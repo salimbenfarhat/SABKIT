@@ -299,6 +299,10 @@ fun SabboxScreen(
                 }
 
                 Row {
+                    val context = LocalContext.current
+                    IconButton(onClick = { ChatExportHelper.exportChatThread(context, activeThread) }) {
+                        Text("📤", style = MaterialTheme.typography.titleLarge)
+                    }
                     IconButton(onClick = { showModelGuide = true }) {
                         Text("ℹ️", style = MaterialTheme.typography.titleLarge)
                     }
@@ -307,6 +311,7 @@ fun SabboxScreen(
                     }
                 }
             }
+
 
 
             Spacer(Modifier.height(8.dp))
@@ -446,7 +451,6 @@ fun SabboxScreen(
                     Spacer(Modifier.width(8.dp))
                     Button(
                         onClick = {
-
                             val q = input.trim()
                             if (q.isNotEmpty() && !loading) {
                                 val activeProvider = currentProvider
@@ -457,16 +461,26 @@ fun SabboxScreen(
 
                                 if (isIncognitoMode) {
                                     incognitoMessages.add(userMsg)
+                                    val aiPlaceholder = ChatMessage(role = activeProvider.displayName, text = "...")
+                                    incognitoMessages.add(aiPlaceholder)
+                                    val aiIndex = incognitoMessages.size - 1
+
                                     input = ""
                                     loading = true
                                     scope.launch {
-                                        val (answer, sources) = BrainRouter.askWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
-                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer, sources = sources)
-                                        incognitoMessages.add(aiMsg)
+                                        BrainRouter.askStreamWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
+                                            .collect { (chunkText, sources) ->
+                                                incognitoMessages[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
+                                            }
                                         loading = false
                                     }
                                 } else {
-                                    val updatedMessages = activeThread.messages.toMutableList().apply { add(userMsg) }
+                                    val initialMessages = activeThread.messages.toMutableList().apply {
+                                        add(userMsg)
+                                        add(ChatMessage(role = activeProvider.displayName, text = "..."))
+                                    }
+                                    val aiIndex = initialMessages.size - 1
+
                                     val autoTitle = if (activeThread.messages.isEmpty()) {
                                         if (q.length > 28) q.take(28) + "..." else q
                                     } else {
@@ -475,7 +489,7 @@ fun SabboxScreen(
 
                                     var updatedThread = activeThread.copy(
                                         title = autoTitle,
-                                        messages = updatedMessages,
+                                        messages = initialMessages,
                                         updatedAt = System.currentTimeMillis()
                                     )
                                     historyManager.updateThread(updatedThread)
@@ -484,21 +498,27 @@ fun SabboxScreen(
                                     input = ""
                                     loading = true
                                     scope.launch {
-                                        val (answer, sources) = BrainRouter.askWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
-                                        val aiMsg = ChatMessage(role = activeProvider.displayName, text = answer, sources = sources)
-
-                                        val finalMessages = updatedThread.messages.toMutableList().apply { add(aiMsg) }
-                                        updatedThread = updatedThread.copy(
-                                            messages = finalMessages,
-                                            updatedAt = System.currentTimeMillis()
-                                        )
-                                        historyManager.updateThread(updatedThread)
-                                        onThreadUpdated(updatedThread)
+                                        BrainRouter.askStreamWithRagContext(context, activeProvider, q, activeModel, systemPrompt)
+                                            .collect { (chunkText, sources) ->
+                                                val streamList = updatedThread.messages.toMutableList()
+                                                if (streamList.size > aiIndex) {
+                                                    streamList[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
+                                                } else {
+                                                    streamList.add(ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources))
+                                                }
+                                                updatedThread = updatedThread.copy(
+                                                    messages = streamList,
+                                                    updatedAt = System.currentTimeMillis()
+                                                )
+                                                historyManager.updateThread(updatedThread)
+                                                onThreadUpdated(updatedThread)
+                                            }
                                         loading = false
                                     }
                                 }
                             }
                         },
+
                         enabled = !loading,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = SabAccent,
