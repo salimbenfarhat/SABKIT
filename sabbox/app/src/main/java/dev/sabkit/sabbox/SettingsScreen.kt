@@ -302,7 +302,7 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(24.dp))
 
-            // Section LOCALBRAIN (MODÈLE LOCAL HORS-LIGNE)
+            // Section LOCALBRAIN (MODÈLES LOCAUX HORS-LIGNE)
             Text(
                 "LOCALBRAIN (IA LOCAL HORS-LIGNE)",
                 style = MaterialTheme.typography.labelSmall,
@@ -314,8 +314,9 @@ fun SettingsScreen(
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, MaterialTheme.shapes.medium)
             ) {
-                Column(Modifier.padding(14.dp)) {
-                    val isDownloaded = remember { LocalBrain.isModelDownloaded(context) }
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Model 1: Llama 3.2 1B
+                    val isLlamaDownloaded = remember { LocalBrain.isModelDownloaded(context, "llama") }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -323,11 +324,11 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Modèle Llama 3.2 1B (GGUF)", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                            Text("Llama 3.2 1B (GGUF)", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
                             Text(
-                                if (isDownloaded) "✓ Modèle prêt sur l'appareil (100% hors-ligne)" else "Inférence locale privée (800 Mo)",
+                                if (isLlamaDownloaded) "✓ Modèle prêt sur l'appareil" else "Modèle compact ultra-rapide (800 Mo)",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (isDownloaded) SabAccentText else SabTextMuted
+                                color = if (isLlamaDownloaded) SabAccentText else SabTextMuted
                             )
                         }
 
@@ -339,7 +340,7 @@ fun SettingsScreen(
                                 }
                                 try {
                                     context.startActivity(intent)
-                                    Toast.makeText(context, "Téléchargement du modèle GGUF lancé...", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, "Téléchargement de Llama 3.2 1B lancé...", Toast.LENGTH_LONG).show()
                                 } catch (_: Exception) {
                                     Toast.makeText(context, "Impossible d'ouvrir le navigateur.", Toast.LENGTH_SHORT).show()
                                 }
@@ -350,11 +351,54 @@ fun SettingsScreen(
                             ),
                             shape = MaterialTheme.shapes.small
                         ) {
-                            Text(if (isDownloaded) "Re-télécharger" else "Télécharger (800 Mo)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(if (isLlamaDownloaded) "Re-télécharger" else "Télécharger (800 Mo)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    HorizontalDivider(color = SabBorder)
+
+                    // Model 2: Phi-3 Mini 4K
+                    val isPhiDownloaded = remember { LocalBrain.isModelDownloaded(context, "phi") }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Phi-3 Mini 4K (GGUF)", style = MaterialTheme.typography.bodyMedium, color = SabTextPrimary)
+                            Text(
+                                if (isPhiDownloaded) "✓ Modèle prêt sur l'appareil" else "Modèle haute précision Microsoft (2.2 Go)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isPhiDownloaded) SabAccentText else SabTextMuted
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                val url = "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct-gguf/resolve/main/Phi-3-mini-4k-instruct-q4.gguf"
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                try {
+                                    context.startActivity(intent)
+                                    Toast.makeText(context, "Téléchargement de Phi-3 Mini lancé...", Toast.LENGTH_LONG).show()
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Impossible d'ouvrir le navigateur.", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = SabAccent,
+                                contentColor = SabOnAccent
+                            ),
+                            shape = MaterialTheme.shapes.small
+                        ) {
+                            Text(if (isPhiDownloaded) "Re-télécharger" else "Télécharger (2.2 Go)", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
+
 
             Spacer(Modifier.height(24.dp))
 

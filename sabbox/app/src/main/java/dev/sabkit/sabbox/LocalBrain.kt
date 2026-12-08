@@ -9,13 +9,14 @@ import java.io.File
 object LocalBrain : Brain {
     override val name = "LocalBrain (Hors-Ligne)"
 
-    fun getLocalModelFile(context: Context): File {
+    fun getLocalModelFile(context: Context, modelName: String = "llama"): File {
         val modelsDir = File(context.getExternalFilesDir(null), "models").apply { if (!exists()) mkdirs() }
-        return File(modelsDir, "llama-3.2-1b-instruct-q4.gguf")
+        val filename = if (modelName.contains("phi", ignoreCase = true)) "phi-3-mini-4k-instruct-q4.gguf" else "llama-3.2-1b-instruct-q4.gguf"
+        return File(modelsDir, filename)
     }
 
-    fun isModelDownloaded(context: Context): Boolean {
-        val file = getLocalModelFile(context)
+    fun isModelDownloaded(context: Context, modelName: String = "llama"): Boolean {
+        val file = getLocalModelFile(context, modelName)
         return file.exists() && file.length() > 100 * 1024 * 1024 // > 100MB
     }
 
