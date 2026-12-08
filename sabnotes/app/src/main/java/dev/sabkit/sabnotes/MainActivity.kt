@@ -30,7 +30,9 @@ class MainActivity : ComponentActivity() {
         handleIncomingIntent(intent)
 
         setContent {
-            SabkitTheme {
+            var isDarkMode by remember { mutableStateOf(isDarkThemeGlobal) }
+
+            SabkitTheme(darkTheme = isDarkMode) {
                 Surface(
                     modifier = Modifier
                         .fillMaxSize()
@@ -44,7 +46,11 @@ class MainActivity : ComponentActivity() {
                         )
                     } else {
                         PermissionHandler {
-                            SabNotesScreen(repository = repository)
+                            SabNotesScreen(
+                                repository = repository,
+                                isDarkMode = isDarkMode,
+                                onToggleTheme = { isDarkMode = !isDarkMode }
+                            )
                         }
                     }
                 }

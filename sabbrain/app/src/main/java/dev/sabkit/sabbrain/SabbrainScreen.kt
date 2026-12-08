@@ -22,15 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val SabBg = Color(0xFF000000)
-val SabSurface = Color(0xFF121212)
-val SabSurfaceElevated = Color(0xFF1C1C1C)
-val SabBorder = Color(0xFF353535)
-val SabTextPrimary = Color(0xFFFFFFFF)
-val SabTextSecondary = Color(0xFFCCCCCC)
-val SabTextMuted = Color(0xFFA3A3A3)
-val SabAccent = Color(0xFFD4AF37)
-val SabAccentText = Color(0xFFD4AF37)
+
 
 fun exportToSabPrompter(context: Context, title: String, content: String) {
     val intent = Intent("dev.sabkit.sabprompter.IMPORT").apply {
@@ -57,7 +49,10 @@ fun exportToSabPrompter(context: Context, title: String, content: String) {
 }
 
 @Composable
-fun SabbrainScreen() {
+fun SabbrainScreen(
+    isDarkMode: Boolean = isDarkThemeGlobal,
+    onToggleTheme: () -> Unit = {}
+) {
     val context = LocalContext.current
     val brainReader = remember { SabBrainReader(context) }
     var isGraphView by remember { mutableStateOf(false) }
@@ -92,6 +87,9 @@ fun SabbrainScreen() {
                     color = SabAccent
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onToggleTheme) {
+                        Text(if (isDarkMode) "☀️" else "🌙", fontSize = 16.sp)
+                    }
                     TextButton(
                         onClick = { isGraphView = !isGraphView }
                     ) {
@@ -105,6 +103,7 @@ fun SabbrainScreen() {
                     ) {
                         Text("+ Note", color = SabAccentText, style = MaterialTheme.typography.bodySmall)
                     }
+
                     TextButton(
                         onClick = {
                             searchQuery = ""

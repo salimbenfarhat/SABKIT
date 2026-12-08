@@ -84,7 +84,11 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SabNotesScreen(repository: SabNotesRepository) {
+fun SabNotesScreen(
+    repository: SabNotesRepository,
+    isDarkMode: Boolean = dev.sabkit.sabnotes.isDarkThemeGlobal,
+    onToggleTheme: () -> Unit = {}
+) {
     val context = LocalContext.current
 
     var notes by remember { mutableStateOf(repository.getAllNotes()) }
@@ -137,11 +141,17 @@ fun SabNotesScreen(repository: SabNotesRepository) {
                         )
                     }
                 },
+                actions = {
+                    IconButton(onClick = onToggleTheme) {
+                        Text(if (isDarkMode) "☀️" else "🌙", fontSize = 16.sp)
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = SabBg)
             )
         },
         containerColor = SabBg
     ) { innerPadding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()

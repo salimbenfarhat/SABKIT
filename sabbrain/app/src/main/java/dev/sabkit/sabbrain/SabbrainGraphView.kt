@@ -1,15 +1,12 @@
 package dev.sabkit.sabbrain
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -41,6 +38,10 @@ fun SabbrainGraphView(
     onNodeClick: (SabBrainDocument) -> Unit
 ) {
     val textMeasurer = rememberTextMeasurer()
+    val textPrimaryColor = SabTextPrimary
+    val accentColor = SabAccent
+    val surfaceColor = SabSurface
+    val borderColor = SabBorder
 
     // 1. Calculate positions and connections
     val (nodes, edges) = remember(documents) {
@@ -86,11 +87,11 @@ fun SabbrainGraphView(
     }
 
     Surface(
-        color = SabSurface,
+        color = surfaceColor,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxSize()
-            .border(1.dp, SabBorder, RoundedCornerShape(12.dp))
+            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
             .padding(8.dp)
     ) {
         Canvas(
@@ -110,7 +111,7 @@ fun SabbrainGraphView(
             // Draw edges (connections)
             edges.forEach { edge ->
                 drawLine(
-                    color = SabAccent.copy(alpha = 0.6f),
+                    color = accentColor.copy(alpha = 0.6f),
                     start = edge.from,
                     end = edge.to,
                     strokeWidth = 3f
@@ -120,7 +121,7 @@ fun SabbrainGraphView(
             // Draw nodes
             nodes.forEach { node ->
                 val color = when (node.doc.type) {
-                    SabBrainDocType.RACINE -> SabAccent
+                    SabBrainDocType.RACINE -> accentColor
                     SabBrainDocType.SAVOIR -> Color(0xFF4CAF50)
                     SabBrainDocType.MILIEU -> Color(0xFF2196F3)
                 }
@@ -144,7 +145,7 @@ fun SabbrainGraphView(
                 val textLayoutResult = textMeasurer.measure(
                     text = label,
                     style = TextStyle(
-                        color = SabTextPrimary,
+                        color = textPrimaryColor,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )

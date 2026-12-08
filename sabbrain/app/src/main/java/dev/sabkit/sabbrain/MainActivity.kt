@@ -16,19 +16,26 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(SabBg),
-                color = SabBg
-            ) {
-                var showSplash by remember { mutableStateOf(true) }
-                if (showSplash) {
-                    SplashScreen(
-                        onSplashFinished = { showSplash = false }
-                    )
-                } else {
-                    SabbrainScreen()
+            var isDarkMode by remember { mutableStateOf(isDarkThemeGlobal) }
+
+            SabkitTheme(darkTheme = isDarkMode) {
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(SabBg),
+                    color = SabBg
+                ) {
+                    var showSplash by remember { mutableStateOf(true) }
+                    if (showSplash) {
+                        SplashScreen(
+                            onSplashFinished = { showSplash = false }
+                        )
+                    } else {
+                        SabbrainScreen(
+                            isDarkMode = isDarkMode,
+                            onToggleTheme = { isDarkMode = !isDarkMode }
+                        )
+                    }
                 }
             }
         }
