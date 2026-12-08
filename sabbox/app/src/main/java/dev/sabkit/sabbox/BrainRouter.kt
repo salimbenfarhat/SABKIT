@@ -11,11 +11,6 @@ object BrainRouter {
         BrainProvider.GROQ -> GroqBrain
     }
 
-    /**
-     * Intercepte la question, l'enrichit avec le contexte RAG (SABBRAIN), et interroge le LLM.
-     * 
-     * @return Pair(Réponse du LLM, Liste des sources utilisées)
-     */
     suspend fun askWithRagContext(
         context: Context,
         provider: BrainProvider,
@@ -31,12 +26,21 @@ object BrainRouter {
             BrainProvider.GROQ -> settingsManager.groqApiKey
         }
 
-        // 1. Recherche dans SABBRAIN (RAG)
+        // 1. Recherche RAG dans SABBRAIN
         val relevantNotes = retriever.search(question, maxResults = 3)
-        val sourcesUsed = relevantNotes.map { it.fileName }
+        val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 
-        // 2. Construction dynamique du System Prompt
-        val augmentedSystemPrompt = if (relevantNotes.isEmpty()) {
+        // 2. Interrogation des satellites MCP (Model Context Protocol)
+        val mcpResources = McpClient.querySatelliteResources(context)
+        mcpResources.forEach { res -> sourcesUsed.add("MCP (${res.sourceApp}): ${res.title}") }
+
+        // 3. System Prompt enrichi avec RAG & MCP Context
+        val mcpContextStr = if (mcpResources.isEmpty()) "" else {
+            "\n\n[RESSOURCES MCP SATELLITES (SABNOTES & SABBRAIN)]\n" +
+            mcpResources.joinToString("\n") { "• [${it.sourceApp}] ${it.title} : ${it.content}" }
+        }
+
+        val augmentedSystemPrompt = if (relevantNotes.isEmpty() && mcpResources.isEmpty()) {
             baseSystemPrompt
         } else {
             val contextData = relevantNotes.joinToString("\n\n") { note ->
@@ -46,23 +50,17 @@ object BrainRouter {
             $baseSystemPrompt
             
             [CONTEXTE DOCUMENTAIRE PRIVÉ (SABBRAIN)]
-            Utilise les informations suivantes pour répondre à la question si elles sont pertinentes :
-            
             $contextData
+            $mcpContextStr
             """.trimIndent()
         }
 
-        // 3. Appel au moteur (LLM) avec le prompt enrichi et la clé API
         val brain = get(provider)
         val response = brain.ask(question, modelName, augmentedSystemPrompt, apiKey)
 
-        return Pair(response, sourcesUsed)
+        return Pair(response, sourcesUsed.distinct())
     }
 
-    /**
-     * Inférence IA en Streaming temps réel avec RAG contextuel.
-     * Émet des paires (Texte accumulé, Liste des sources) au fur et à mesure de l'inférence.
-     */
     fun askStreamWithRagContext(
         context: Context,
         provider: BrainProvider,
@@ -79,9 +77,17 @@ object BrainRouter {
         }
 
         val relevantNotes = retriever.search(question, maxResults = 3)
-        val sourcesUsed = relevantNotes.map { it.fileName }
+        val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 
-        val augmentedSystemPrompt = if (relevantNotes.isEmpty()) {
+        val mcpResources = McpClient.querySatelliteResources(context)
+        mcpResources.forEach { res -> sourcesUsed.add("MCP (${res.sourceApp}): ${res.title}") }
+
+        val mcpContextStr = if (mcpResources.isEmpty()) "" else {
+            "\n\n[RESSOURCES MCP SATELLITES (SABNOTES & SABBRAIN)]\n" +
+            mcpResources.joinToString("\n") { "• [${it.sourceApp}] ${it.title} : ${it.content}" }
+        }
+
+        val augmentedSystemPrompt = if (relevantNotes.isEmpty() && mcpResources.isEmpty()) {
             baseSystemPrompt
         } else {
             val contextData = relevantNotes.joinToString("\n\n") { note ->
@@ -91,21 +97,17 @@ object BrainRouter {
             $baseSystemPrompt
             
             [CONTEXTE DOCUMENTAIRE PRIVÉ (SABBRAIN)]
-            Utilise les informations suivantes pour répondre à la question si elles sont pertinentes :
-            
             $contextData
+            $mcpContextStr
             """.trimIndent()
         }
 
         val brain = get(provider)
         brain.askStream(question, modelName, augmentedSystemPrompt, apiKey).collect { accumulatedText ->
-            emit(Pair(accumulatedText, sourcesUsed))
+            emit(Pair(accumulatedText, sourcesUsed.distinct()))
         }
     }
 
-    /**
-     * Vision / OCR : Inférence multimodale avec image/document via Gemini Vision.
-     */
     fun askWithImageStream(
         context: Context,
         question: String,
