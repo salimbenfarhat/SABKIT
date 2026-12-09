@@ -3,7 +3,9 @@ package dev.sabkit.sabshare
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,11 +15,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -27,6 +33,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -46,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,14 +79,18 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun SabShareApp(manager: ShareManager) {
     var selectedTab by remember { mutableStateOf(0) }
+    var groupExpenses by remember { mutableStateOf(manager.getGroupExpenses()) }
     var loans by remember { mutableStateOf(manager.getLoans()) }
-    var sharedNotes by remember { mutableStateOf(manager.getSharedNotes()) }
 
     var showAddDialog by remember { mutableStateOf(false) }
+
+    val totalGroupSpent = groupExpenses.sumOf { it.totalAmount }
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+
+                // Header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -86,17 +98,86 @@ fun SabShareApp(manager: ShareManager) {
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Share, contentDescription = null, tint = SabAccent)
-                        Spacer(Modifier.padding(4.dp))
-                        Text("SABSHARE", style = MaterialTheme.typography.titleLarge, color = SabAccent, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "SABSHARE",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = SabAccent,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
-                    Surface(color = SabAccentSoft, shape = RoundedCornerShape(8.dp), modifier = Modifier.border(1.dp, SabAccent, RoundedCornerShape(8.dp))) {
-                        Text("Prêts & Notes", color = SabAccent, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                    Surface(
+                        color = SabAccentSoft,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.border(1.dp, SabAccent, RoundedCornerShape(8.dp))
+                    ) {
+                        Text(
+                            "Partage Entre Amis",
+                            color = SabAccentText,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(14.dp))
 
+                // Hero Group Balance Banner
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = SabSurfaceElevated),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, SabBorder, RoundedCornerShape(12.dp))
+                        .animateContentSize()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("TOTAL DÉPENSES DE GROUPE", style = MaterialTheme.typography.labelSmall, color = SabTextMuted)
+                                Text(
+                                    "${String.format(Locale.FRANCE, "%.2f", totalGroupSpent)} €",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = SabAccentText,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 24.sp
+                                )
+                            }
+
+                            Icon(Icons.Default.Group, contentDescription = null, tint = SabAccent, modifier = Modifier.size(28.dp))
+                        }
+
+                        Spacer(Modifier.height(8.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "🍕 ${groupExpenses.size} événements partagés",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SabTextPrimary,
+                                fontSize = 11.sp
+                            )
+                            Text(
+                                "🛠️ ${loans.count { !it.isReturned }} prêts en cours",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SabTextMuted,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                // PrimaryTabRow
                 PrimaryTabRow(
                     selectedTabIndex = selectedTab,
                     containerColor = SabSurface,
@@ -105,45 +186,67 @@ fun SabShareApp(manager: ShareManager) {
                     Tab(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
-                        text = { Text("Prêts & Emprunts (${loans.size})", color = if (selectedTab == 0) SabAccent else SabTextMuted) }
+                        text = { Text("Frais Partagés (${groupExpenses.size})", color = if (selectedTab == 0) SabAccent else SabTextMuted, fontWeight = FontWeight.Bold) }
                     )
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("Notes Partagées (${sharedNotes.size})", color = if (selectedTab == 1) SabAccent else SabTextMuted) }
+                        text = { Text("Prêts d'Objets (${loans.size})", color = if (selectedTab == 1) SabAccent else SabTextMuted, fontWeight = FontWeight.Bold) }
                     )
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(12.dp))
 
                 if (selectedTab == 0) {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(loans) { loan ->
+                        items(groupExpenses) { exp ->
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = SabSurface),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, RoundedCornerShape(10.dp))
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, SabBorder, RoundedCornerShape(10.dp))
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(14.dp).fillMaxWidth(),
+                                    modifier = Modifier.padding(12.dp).fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Column {
-                                        Text(loan.itemName, color = SabTextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                        Text(if (loan.isLentByMe) "Prêté à ${loan.friendName}" else "Emprunté à ${loan.friendName}", color = SabTextMuted, fontSize = 12.sp)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Surface(
+                                            color = SabSurfaceElevated,
+                                            shape = RoundedCornerShape(8.dp),
+                                            modifier = Modifier.size(40.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(exp.iconEmoji, fontSize = 20.sp)
+                                            }
+                                        }
+
+                                        Spacer(Modifier.width(10.dp))
+
+                                        Column {
+                                            Text(exp.title, color = SabTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                            Text("Payé par ${exp.paidBy} (${exp.participantsCount} pers.)", color = SabTextMuted, fontSize = 11.sp)
+                                        }
                                     }
-                                    Surface(
-                                        color = if (loan.isReturned) Color(0x264CAF50) else Color(0x26FFC107),
-                                        shape = RoundedCornerShape(6.dp)
-                                    ) {
-                                        Text(
-                                            if (loan.isReturned) "✓ Rendu" else "En cours",
-                                            color = if (loan.isReturned) Color(0xFF4CAF50) else SabAccent,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
+
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Column(horizontalAlignment = Alignment.End) {
+                                            Text("${exp.totalAmount} €", color = SabAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                            Text("Part : ${String.format(Locale.FRANCE, "%.2f", exp.myShare)}€", color = SabTextMuted, fontSize = 10.sp)
+                                        }
+
+                                        IconButton(
+                                            onClick = {
+                                                val newList = groupExpenses.filter { it.id != exp.id }
+                                                groupExpenses = newList
+                                                manager.saveGroupExpenses(newList)
+                                            },
+                                            modifier = Modifier.size(28.dp)
+                                        ) {
+                                            Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = SabTextMuted, modifier = Modifier.size(16.dp))
+                                        }
                                     }
                                 }
                             }
@@ -151,22 +254,72 @@ fun SabShareApp(manager: ShareManager) {
                     }
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(sharedNotes) { note ->
+                        items(loans) { loan ->
                             Card(
                                 colors = CardDefaults.cardColors(containerColor = SabSurface),
                                 shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth().border(1.dp, SabBorder, RoundedCornerShape(10.dp))
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, SabBorder, RoundedCornerShape(10.dp))
                             ) {
-                                Column(modifier = Modifier.padding(14.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Text(note.title, color = SabTextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                        Text("🤝 ${note.sharedWith}", color = SabAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Row(
+                                    modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Surface(
+                                            color = SabSurfaceElevated,
+                                            shape = RoundedCornerShape(8.dp),
+                                            modifier = Modifier.size(40.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(loan.iconEmoji, fontSize = 20.sp)
+                                            }
+                                        }
+
+                                        Spacer(Modifier.width(10.dp))
+
+                                        Column {
+                                            Text(loan.itemName, color = SabTextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                            Text(if (loan.isLentByMe) "Prêté à ${loan.friendName}" else "Emprunté à ${loan.friendName}", color = SabTextMuted, fontSize = 11.sp)
+                                        }
                                     }
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(note.content, color = SabTextMuted, fontSize = 13.sp)
+
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Surface(
+                                            color = if (loan.isReturned) Color(0x264CAF50) else SabAccentSoft,
+                                            shape = RoundedCornerShape(6.dp),
+                                            modifier = Modifier
+                                                .border(1.dp, if (loan.isReturned) Color(0xFF4CAF50) else SabAccent, RoundedCornerShape(6.dp))
+                                                .clickable {
+                                                    val updatedLoans = loans.map {
+                                                        if (it.id == loan.id) it.copy(isReturned = !it.isReturned) else it
+                                                    }
+                                                    loans = updatedLoans
+                                                    manager.saveLoans(updatedLoans)
+                                                }
+                                        ) {
+                                            Text(
+                                                if (loan.isReturned) "✓ Rendu" else "En cours",
+                                                color = if (loan.isReturned) Color(0xFF4CAF50) else SabAccentText,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+
+                                        IconButton(
+                                            onClick = {
+                                                val newList = loans.filter { it.id != loan.id }
+                                                loans = newList
+                                                manager.saveLoans(newList)
+                                            },
+                                            modifier = Modifier.size(28.dp)
+                                        ) {
+                                            Icon(Icons.Default.Delete, contentDescription = "Supprimer", tint = SabTextMuted, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -190,19 +343,19 @@ fun SabShareApp(manager: ShareManager) {
                 AlertDialog(
                     onDismissRequest = { showAddDialog = false },
                     containerColor = SabSurfaceElevated,
-                    title = { Text(if (selectedTab == 0) "Nouveau prêt d'objet" else "Nouvelle note partagée", color = SabTextPrimary) },
+                    title = { Text(if (selectedTab == 0) "Ajouter un frais partagé" else "Nouveau prêt d'objet", color = SabTextPrimary) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = titleInput,
                                 onValueChange = { titleInput = it },
-                                label = { Text(if (selectedTab == 0) "Objet (ex: Perceuse)" else "Titre de la note", color = SabTextMuted) },
+                                label = { Text(if (selectedTab == 0) "Titre (ex: Resto Le Vieux Port)" else "Objet (ex: Perceuse Bosch)", color = SabTextMuted) },
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = SabTextPrimary, unfocusedTextColor = SabTextPrimary)
                             )
                             OutlinedTextField(
                                 value = friendInput,
                                 onValueChange = { friendInput = it },
-                                label = { Text(if (selectedTab == 0) "Nom de l'ami" else "Contenu / Partagé avec", color = SabTextMuted) },
+                                label = { Text(if (selectedTab == 0) "Montant total en €" else "Nom de l'ami", color = SabTextMuted) },
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = SabTextPrimary, unfocusedTextColor = SabTextPrimary)
                             )
                         }
@@ -212,13 +365,14 @@ fun SabShareApp(manager: ShareManager) {
                             onClick = {
                                 if (titleInput.isNotBlank() && friendInput.isNotBlank()) {
                                     if (selectedTab == 0) {
-                                        val newList = loans + LoanItem(System.currentTimeMillis().toString(), titleInput, friendInput, isLentByMe = true)
+                                        val totalAmt = friendInput.toDoubleOrNull() ?: 0.0
+                                        val newList = groupExpenses + GroupExpenseItem(System.currentTimeMillis().toString(), titleInput, totalAmt, paidBy = "Moi", participantsCount = 3, iconEmoji = "🍕", category = "Sorties")
+                                        groupExpenses = newList
+                                        manager.saveGroupExpenses(newList)
+                                    } else {
+                                        val newList = loans + LoanItem(System.currentTimeMillis().toString(), titleInput, friendInput, isLentByMe = true, iconEmoji = "📦")
                                         loans = newList
                                         manager.saveLoans(newList)
-                                    } else {
-                                        val newList = sharedNotes + SharedNoteItem(System.currentTimeMillis().toString(), titleInput, friendInput, "Groupe")
-                                        sharedNotes = newList
-                                        manager.saveSharedNotes(newList)
                                     }
                                 }
                                 showAddDialog = false

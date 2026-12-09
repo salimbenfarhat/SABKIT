@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import java.util.Locale
 
 class SabShareProvider : ContentProvider() {
 
@@ -24,22 +25,23 @@ class SabShareProvider : ContentProvider() {
     ): Cursor? {
         val ctx = context ?: return null
         val shareManager = ShareManager(ctx)
+        val groupExpenses = shareManager.getGroupExpenses()
         val loans = shareManager.getLoans()
-        val sharedNotes = shareManager.getSharedNotes()
 
         val columns = arrayOf("_id", "filename", "relative_path", "type", "content", "last_modified")
         val cursor = MatrixCursor(columns)
 
+        val groupContent = groupExpenses.joinToString("\n") {
+            "• ${it.iconEmoji} ${it.title} : Total ${it.totalAmount}€ (Payé par ${it.paidBy}, ${it.participantsCount} personnes - Part/pers: ${String.format(Locale.FRANCE, "%.2f", it.myShare)}€)"
+        }
+        cursor.addRow(arrayOf<Any?>(1L, "frais-partages.md", "partage/frais-partages.md", "SHARE", "# Dépenses de Groupe entre Amis\n$groupContent", System.currentTimeMillis()))
+
         val loansContent = loans.joinToString("\n") {
             val status = if (it.isReturned) "[Rendu]" else "[En cours]"
-            if (it.isLentByMe) "• Prêté à ${it.friendName} : ${it.itemName} $status"
-            else "• Emprunté à ${it.friendName} : ${it.itemName} $status"
+            if (it.isLentByMe) "• ${it.iconEmoji} Prêté à ${it.friendName} : ${it.itemName} $status"
+            else "• ${it.iconEmoji} Emprunté à ${it.friendName} : ${it.itemName} $status"
         }
-        cursor.addRow(arrayOf<Any?>(1L, "prets-objets.md", "partage/prets-objets.md", "SHARE", "# Prêts & Emprunts d'Objets\n$loansContent", System.currentTimeMillis()))
-
-        sharedNotes.forEachIndexed { idx, note ->
-            cursor.addRow(arrayOf<Any?>((idx + 2).toLong(), "${note.title.lowercase().replace(" ", "-")}.md", "partage/${note.title}.md", "SHARE", "# ${note.title}\nPartagé avec : ${note.sharedWith}\n\n${note.content}", System.currentTimeMillis()))
-        }
+        cursor.addRow(arrayOf<Any?>(2L, "prets-objets.md", "partage/prets-objets.md", "SHARE", "# Prêts d'Objets entre Amis\n$loansContent", System.currentTimeMillis()))
 
         return cursor
     }

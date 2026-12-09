@@ -9,13 +9,17 @@ data class SubscriptionItem(
     val id: String,
     val name: String,
     val monthlyCost: Double,
-    val category: String = "Abonnement"
+    val category: String = "Streaming",
+    val iconEmoji: String = "🎬",
+    val renewalDay: Int = 1
 ) {
     fun toJson() = JSONObject().apply {
         put("id", id)
         put("name", name)
         put("monthlyCost", monthlyCost)
         put("category", category)
+        put("iconEmoji", iconEmoji)
+        put("renewalDay", renewalDay)
     }
 
     companion object {
@@ -23,33 +27,38 @@ data class SubscriptionItem(
             id = json.optString("id", System.currentTimeMillis().toString()),
             name = json.optString("name", "Abonnement"),
             monthlyCost = json.optDouble("monthlyCost", 0.0),
-            category = json.optString("category", "Abonnement")
+            category = json.optString("category", "Général"),
+            iconEmoji = json.optString("iconEmoji", "💳"),
+            renewalDay = json.optInt("renewalDay", 1)
         )
     }
 }
 
-data class DebtItem(
+data class DailyExpenseItem(
     val id: String,
-    val friendName: String,
+    val title: String,
     val amount: Double,
-    val isIoweThem: Boolean, // true if I owe them, false if they owe me
-    val note: String = ""
+    val category: String,
+    val iconEmoji: String,
+    val dateStr: String
 ) {
     fun toJson() = JSONObject().apply {
         put("id", id)
-        put("friendName", friendName)
+        put("title", title)
         put("amount", amount)
-        put("isIoweThem", isIoweThem)
-        put("note", note)
+        put("category", category)
+        put("iconEmoji", iconEmoji)
+        put("dateStr", dateStr)
     }
 
     companion object {
-        fun fromJson(json: JSONObject) = DebtItem(
+        fun fromJson(json: JSONObject) = DailyExpenseItem(
             id = json.optString("id", System.currentTimeMillis().toString()),
-            friendName = json.optString("friendName", "Ami"),
+            title = json.optString("title", "Dépense"),
             amount = json.optDouble("amount", 0.0),
-            isIoweThem = json.optBoolean("isIoweThem", false),
-            note = json.optString("note", "")
+            category = json.optString("category", "Quotidien"),
+            iconEmoji = json.optString("iconEmoji", "🛒"),
+            dateStr = json.optString("dateStr", "Aujourd'hui")
         )
     }
 }
@@ -73,30 +82,32 @@ class BudgetManager(context: Context) {
         prefs.edit().putString("subscriptions", array.toString()).apply()
     }
 
-    fun getDebts(): List<DebtItem> {
-        val str = prefs.getString("debts", null) ?: return defaultDebts()
+    fun getExpenses(): List<DailyExpenseItem> {
+        val str = prefs.getString("expenses", null) ?: return defaultExpenses()
         val array = JSONArray(str)
-        val list = mutableListOf<DebtItem>()
+        val list = mutableListOf<DailyExpenseItem>()
         for (i in 0 until array.length()) {
-            list.add(DebtItem.fromJson(array.getJSONObject(i)))
+            list.add(DailyExpenseItem.fromJson(array.getJSONObject(i)))
         }
         return list
     }
 
-    fun saveDebts(list: List<DebtItem>) {
+    fun saveExpenses(list: List<DailyExpenseItem>) {
         val array = JSONArray()
         list.forEach { array.put(it.toJson()) }
-        prefs.edit().putString("debts", array.toString()).apply()
+        prefs.edit().putString("expenses", array.toString()).apply()
     }
 
     private fun defaultSubscriptions() = listOf(
-        SubscriptionItem("sub1", "Netflix Premium", 19.99),
-        SubscriptionItem("sub2", "Spotify Famille", 17.99),
-        SubscriptionItem("sub3", "ChatGPT Plus", 20.00)
+        SubscriptionItem("sub1", "Loyer Appartement", 750.00, "Logement", "🏠", 1),
+        SubscriptionItem("sub2", "Netflix Premium", 19.99, "Streaming", "🎬", 15),
+        SubscriptionItem("sub3", "Spotify Famille", 17.99, "Musique", "🎵", 10),
+        SubscriptionItem("sub4", "Électricité & Gaz", 85.00, "Charges", "⚡", 5)
     )
 
-    private fun defaultDebts() = listOf(
-        DebtItem("d1", "Thomas", 15.00, isIoweThem = false, note = "Restaurant"),
-        DebtItem("d2", "Sami", 25.00, isIoweThem = true, note = "Covoiturage")
+    private fun defaultExpenses() = listOf(
+        DailyExpenseItem("e1", "Courses Bio Carrefour", 64.50, "Alimentation", "🛒", "09/12"),
+        DailyExpenseItem("e2", "Plein Essence Total", 55.00, "Transports", "⛽", "08/12"),
+        DailyExpenseItem("e3", "Pharmacie & Soins", 22.30, "Santé", "💊", "05/12")
     )
 }

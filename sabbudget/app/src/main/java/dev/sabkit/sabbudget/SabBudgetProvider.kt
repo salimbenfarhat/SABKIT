@@ -25,20 +25,18 @@ class SabBudgetProvider : ContentProvider() {
         val ctx = context ?: return null
         val budgetManager = BudgetManager(ctx)
         val subscriptions = budgetManager.getSubscriptions()
-        val debts = budgetManager.getDebts()
+        val expenses = budgetManager.getExpenses()
 
         val columns = arrayOf("_id", "filename", "relative_path", "type", "content", "last_modified")
         val cursor = MatrixCursor(columns)
 
         val totalSubs = subscriptions.sumOf { it.monthlyCost }
-        val subsContent = subscriptions.joinToString("\n") { "• ${it.name} : ${it.monthlyCost}€ / mois" }
-        cursor.addRow(arrayOf<Any?>(1L, "abonnements.md", "finances/abonnements.md", "BUDGET", "# Abonnements Mensuels\nTotal : ${totalSubs}€ / mois\n$subsContent", System.currentTimeMillis()))
+        val subsContent = subscriptions.joinToString("\n") { "${it.iconEmoji} ${it.name} (${it.category}) : ${it.monthlyCost}€ / mois (prélèvement le ${it.renewalDay})" }
+        cursor.addRow(arrayOf<Any?>(1L, "abonnements-charges.md", "finances/abonnements-charges.md", "BUDGET", "# Abonnements & Charges Fixes Mensuelles\nTotal charges fixes : ${totalSubs}€ / mois\n\nDétail des charges :\n$subsContent", System.currentTimeMillis()))
 
-        val debtsContent = debts.joinToString("\n") {
-            if (it.isIoweThem) "• Je dois ${it.amount}€ à ${it.friendName} (${it.note})"
-            else "• ${it.friendName} me doit ${it.amount}€ (${it.note})"
-        }
-        cursor.addRow(arrayOf<Any?>(2L, "comptes-amis.md", "finances/comptes-amis.md", "BUDGET", "# Dettes & Prêts Amis\n$debtsContent", System.currentTimeMillis()))
+        val totalExpenses = expenses.sumOf { it.amount }
+        val expContent = expenses.joinToString("\n") { "${it.iconEmoji} ${it.title} [${it.category}] : ${it.amount}€ (${it.dateStr})" }
+        cursor.addRow(arrayOf<Any?>(2L, "depenses-quotidien.md", "finances/depenses-quotidien.md", "BUDGET", "# Dépenses du Quotidien\nTotal dépenses récentes : ${totalExpenses}€\n\nDétail des dépenses :\n$expContent", System.currentTimeMillis()))
 
         return cursor
     }

@@ -5,12 +5,48 @@ import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class GroupExpenseItem(
+    val id: String,
+    val title: String,
+    val totalAmount: Double,
+    val paidBy: String,
+    val participantsCount: Int,
+    val iconEmoji: String,
+    val category: String
+) {
+    val myShare: Double
+        get() = if (participantsCount > 0) totalAmount / participantsCount else totalAmount
+
+    fun toJson() = JSONObject().apply {
+        put("id", id)
+        put("title", title)
+        put("totalAmount", totalAmount)
+        put("paidBy", paidBy)
+        put("participantsCount", participantsCount)
+        put("iconEmoji", iconEmoji)
+        put("category", category)
+    }
+
+    companion object {
+        fun fromJson(json: JSONObject) = GroupExpenseItem(
+            id = json.optString("id", System.currentTimeMillis().toString()),
+            title = json.optString("title", "Dépense de groupe"),
+            totalAmount = json.optDouble("totalAmount", 0.0),
+            paidBy = json.optString("paidBy", "Moi"),
+            participantsCount = json.optInt("participantsCount", 2),
+            iconEmoji = json.optString("iconEmoji", "🍕"),
+            category = json.optString("category", "Sorties")
+        )
+    }
+}
+
 data class LoanItem(
     val id: String,
     val itemName: String,
     val friendName: String,
     val isLentByMe: Boolean, // true if I lent to friend, false if friend lent to me
-    val isReturned: Boolean = false
+    val isReturned: Boolean = false,
+    val iconEmoji: String = "📦"
 ) {
     fun toJson() = JSONObject().apply {
         put("id", id)
@@ -18,6 +54,7 @@ data class LoanItem(
         put("friendName", friendName)
         put("isLentByMe", isLentByMe)
         put("isReturned", isReturned)
+        put("iconEmoji", iconEmoji)
     }
 
     companion object {
@@ -26,36 +63,30 @@ data class LoanItem(
             itemName = json.optString("itemName", "Objet"),
             friendName = json.optString("friendName", "Ami"),
             isLentByMe = json.optBoolean("isLentByMe", true),
-            isReturned = json.optBoolean("isReturned", false)
-        )
-    }
-}
-
-data class SharedNoteItem(
-    val id: String,
-    val title: String,
-    val content: String,
-    val sharedWith: String
-) {
-    fun toJson() = JSONObject().apply {
-        put("id", id)
-        put("title", title)
-        put("content", content)
-        put("sharedWith", sharedWith)
-    }
-
-    companion object {
-        fun fromJson(json: JSONObject) = SharedNoteItem(
-            id = json.optString("id", System.currentTimeMillis().toString()),
-            title = json.optString("title", "Note"),
-            content = json.optString("content", ""),
-            sharedWith = json.optString("sharedWith", "Tous")
+            isReturned = json.optBoolean("isReturned", false),
+            iconEmoji = json.optString("iconEmoji", "📦")
         )
     }
 }
 
 class ShareManager(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("sabshare_prefs", Context.MODE_PRIVATE)
+
+    fun getGroupExpenses(): List<GroupExpenseItem> {
+        val str = prefs.getString("group_expenses", null) ?: return defaultGroupExpenses()
+        val array = JSONArray(str)
+        val list = mutableListOf<GroupExpenseItem>()
+        for (i in 0 until array.length()) {
+            list.add(GroupExpenseItem.fromJson(array.getJSONObject(i)))
+        }
+        return list
+    }
+
+    fun saveGroupExpenses(list: List<GroupExpenseItem>) {
+        val array = JSONArray()
+        list.forEach { array.put(it.toJson()) }
+        prefs.edit().putString("group_expenses", array.toString()).apply()
+    }
 
     fun getLoans(): List<LoanItem> {
         val str = prefs.getString("loans", null) ?: return defaultLoans()
@@ -73,29 +104,14 @@ class ShareManager(context: Context) {
         prefs.edit().putString("loans", array.toString()).apply()
     }
 
-    fun getSharedNotes(): List<SharedNoteItem> {
-        val str = prefs.getString("shared_notes", null) ?: return defaultSharedNotes()
-        val array = JSONArray(str)
-        val list = mutableListOf<SharedNoteItem>()
-        for (i in 0 until array.length()) {
-            list.add(SharedNoteItem.fromJson(array.getJSONObject(i)))
-        }
-        return list
-    }
-
-    fun saveSharedNotes(list: List<SharedNoteItem>) {
-        val array = JSONArray()
-        list.forEach { array.put(it.toJson()) }
-        prefs.edit().putString("shared_notes", array.toString()).apply()
-    }
-
-    private fun defaultLoans() = listOf(
-        LoanItem("l1", "Livre Harry Potter", "Lucas", isLentByMe = true, isReturned = false),
-        LoanItem("l2", "Perceuse Bosch", "Julien", isLentByMe = false, isReturned = false)
+    private fun defaultGroupExpenses() = listOf(
+        GroupExpenseItem("g1", "Resto Le Vieux Port", 120.00, "Thomas", 4, "🍕", "Restos"),
+        GroupExpenseItem("g2", "Hôtel WE Marseille", 240.00, "Moi", 3, "🏨", "Voyages"),
+        GroupExpenseItem("g3", "Courses Soirée Barbecue", 60.00, "Sami", 5, "🍖", "Soirées")
     )
 
-    private fun defaultSharedNotes() = listOf(
-        SharedNoteItem("n1", "Liste de courses WE", "Pain, Eau, Fruits, Pâtes", "Groupe WE"),
-        SharedNoteItem("n2", "Idées cadeaux Noël", "Jeu de société, Livre photo", "Famille")
+    private fun defaultLoans() = listOf(
+        LoanItem("l1", "Perceuse Bosch & Forets", "Lucas", isLentByMe = true, isReturned = false, iconEmoji = "🛠️"),
+        LoanItem("l2", "BD Tintin & Astérix", "Julien", isLentByMe = false, isReturned = false, iconEmoji = "📚")
     )
 }
