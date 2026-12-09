@@ -36,5 +36,8 @@ project(":sabnotes").projectDir = file("sabnotes/app")
 include(":sabhome")
 project(":sabhome").projectDir = file("sabhome/app")
 
+include(":sabbudget")
+project(":sabbudget").projectDir = file("sabbudget/app")
 
-
+include(":sabshare")
+project(":sabshare").projectDir = file("sabshare/app")
