@@ -16,13 +16,10 @@ object LlamaBridge {
 
     init {
         try {
-            System.loadLibrary("ggml-base")
-            System.loadLibrary("ggml-cpu")
-            System.loadLibrary("ggml")
-            System.loadLibrary("llama")
             System.loadLibrary("llama_jni")
             isJniLoaded = true
-        } catch (_: Throwable) {
+        } catch (e: Throwable) {
+            e.printStackTrace()
             isJniLoaded = false
         }
     }
