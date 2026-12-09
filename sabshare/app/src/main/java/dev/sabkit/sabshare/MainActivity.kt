@@ -47,22 +47,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val SabBg = Color(0xFF0F0F11)
-val SabSurface = Color(0xFF18181B)
-val SabSurfaceElevated = Color(0xFF242428)
-val SabAccent = Color(0xFFFFC107)
-val SabAccentSoft = Color(0x26FFC107)
-val SabBorder = Color(0xFF3F3F46)
-val SabTextPrimary = Color(0xFFFAFAFA)
-val SabTextMuted = Color(0xFFA1A1AA)
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val manager = ShareManager(this)
 
         setContent {
-            MaterialTheme {
+            SabkitTheme {
                 var showSplash by remember { mutableStateOf(true) }
                 if (showSplash) {
                     SplashScreen(
