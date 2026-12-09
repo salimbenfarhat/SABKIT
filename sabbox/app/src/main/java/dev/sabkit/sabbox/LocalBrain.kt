@@ -42,10 +42,11 @@ object LocalBrain : Brain {
     fun askStreamWithContext(
         context: Context,
         question: String,
-        modelName: String
+        modelName: String,
+        systemPrompt: String = ""
     ): Flow<String> {
         val modelFile = getLocalModelFile(context, modelName)
-        return LlamaBridge.runInference(context, modelFile, question)
+        return LlamaEngine.runPocketPalInference(context, modelFile, question, systemPrompt)
     }
 
     override suspend fun ask(

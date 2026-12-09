@@ -17,9 +17,9 @@ object BrainRouter {
         provider: BrainProvider,
         question: String,
         modelName: String,
-        baseSystemPrompt: String
+        baseSystemPrompt: String,
+        isRagEnabled: Boolean = false
     ): Pair<String, List<String>> {
-        val retriever = MemoryRetriever(context)
         val settingsManager = SettingsManager(context)
 
         val apiKey = when (provider) {
@@ -28,6 +28,13 @@ object BrainRouter {
             BrainProvider.LOCAL -> ""
         }
 
+        if (!isRagEnabled) {
+            val brain = get(provider)
+            val response = brain.ask(question, modelName, baseSystemPrompt, apiKey)
+            return Pair(response, emptyList())
+        }
+
+        val retriever = MemoryRetriever(context)
         val relevantNotes = retriever.search(question, maxResults = 3)
         val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 
@@ -65,24 +72,32 @@ object BrainRouter {
         provider: BrainProvider,
         question: String,
         modelName: String,
-        baseSystemPrompt: String
+        baseSystemPrompt: String,
+        isRagEnabled: Boolean = false
     ): Flow<Pair<String, List<String>>> = flow {
         if (provider == BrainProvider.LOCAL) {
             LocalBrain.askStreamWithContext(context, question, modelName).collect { accumulatedText ->
-                emit(Pair(accumulatedText, listOf("LocalBrain GGUF / Processus Appareil")))
+                emit(Pair(accumulatedText, emptyList()))
             }
             return@flow
         }
 
-        val retriever = MemoryRetriever(context)
         val settingsManager = SettingsManager(context)
-
         val apiKey = when (provider) {
             BrainProvider.GEMINI -> settingsManager.geminiApiKey
             BrainProvider.GROQ -> settingsManager.groqApiKey
             BrainProvider.LOCAL -> ""
         }
 
+        if (!isRagEnabled) {
+            val brain = get(provider)
+            brain.askStream(question, modelName, baseSystemPrompt, apiKey).collect { accumulatedText ->
+                emit(Pair(accumulatedText, emptyList()))
+            }
+            return@flow
+        }
+
+        val retriever = MemoryRetriever(context)
         val relevantNotes = retriever.search(question, maxResults = 3)
         val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 

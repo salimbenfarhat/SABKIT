@@ -38,8 +38,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
 
 
 import androidx.lifecycle.lifecycleScope
@@ -228,8 +230,10 @@ fun SabboxScreen(
 
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
+    var isRagEnabled by remember { mutableStateOf(false) }
 
     var activeProfile by remember { mutableStateOf(profileManager.getActiveProfile()) }
+
     var profileMenuExpanded by remember { mutableStateOf(false) }
 
     var currentProvider by remember(activeProfile) { mutableStateOf(activeProfile.provider) }
@@ -432,48 +436,73 @@ fun SabboxScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Input Column with Model Chip
+            // Input Column with Model Chip & RAG Toggle Chip
             Column(modifier = Modifier.fillMaxWidth()) {
-                Box {
-                    Surface(
-                        color = SabAccentSoft,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier
-                            .border(1.dp, SabAccent, MaterialTheme.shapes.small)
-                            .clickable { chipMenuExpanded = true }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box {
+                        Surface(
+                            color = SabAccentSoft,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                                .clickable { chipMenuExpanded = true }
                         ) {
-                            Text("⚡ $currentModel ▾", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("⚡ $currentModel ▾", style = MaterialTheme.typography.bodySmall, color = SabAccentText)
+                            }
                         }
-                    }
 
-                    DropdownMenu(
-                        expanded = chipMenuExpanded,
-                        onDismissRequest = { chipMenuExpanded = false }
-                    ) {
-                        BrainProvider.entries.forEach { p ->
-                            Text(
-                                p.displayName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = SabTextMuted,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                            )
-                            p.getModels().forEach { model ->
-                                DropdownMenuItem(
-                                    text = { Text(model, color = if (p == currentProvider && model == currentModel) SabAccentText else SabTextPrimary) },
-                                    onClick = {
-                                        currentProvider = p
-                                        currentModel = model
-                                        chipMenuExpanded = false
-                                    }
+                        DropdownMenu(
+                            expanded = chipMenuExpanded,
+                            onDismissRequest = { chipMenuExpanded = false }
+                        ) {
+                            BrainProvider.entries.forEach { p ->
+                                Text(
+                                    p.displayName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = SabTextMuted,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                                 )
+                                p.getModels().forEach { model ->
+                                    DropdownMenuItem(
+                                        text = { Text(model, color = if (p == currentProvider && model == currentModel) SabAccentText else SabTextPrimary) },
+                                        onClick = {
+                                            currentProvider = p
+                                            currentModel = model
+                                            chipMenuExpanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
+
+                    // RAG SABBRAIN Toggle Chip (Default OFF!)
+                    Surface(
+                        color = if (isRagEnabled) SabAccentSoft else SabSurfaceElevated,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier
+                            .border(1.dp, if (isRagEnabled) SabAccent else SabBorder, MaterialTheme.shapes.small)
+                            .clickable { isRagEnabled = !isRagEnabled }
+                    ) {
+                        Text(
+                            text = if (isRagEnabled) "🧠 SABBRAIN : ON" else "🧠 SABBRAIN : OFF",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isRagEnabled) SabAccentText else SabTextMuted,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        )
+                    }
                 }
+
 
                 Spacer(Modifier.height(8.dp))
 
@@ -591,7 +620,7 @@ fun SabboxScreen(
                                         val streamFlow = if (imageToAnalyze != null) {
                                             BrainRouter.askWithImageStream(context, promptLabel, imageToAnalyze, activeModel, systemPrompt)
                                         } else {
-                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt)
+                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt, isRagEnabled)
                                         }
                                         streamFlow.collect { (chunkText, sources) ->
                                             incognitoMessages[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
@@ -626,9 +655,10 @@ fun SabboxScreen(
                                         val streamFlow = if (imageToAnalyze != null) {
                                             BrainRouter.askWithImageStream(context, promptLabel, imageToAnalyze, activeModel, systemPrompt)
                                         } else {
-                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt)
+                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt, isRagEnabled)
                                         }
                                         streamFlow.collect { (chunkText, sources) ->
+
                                             val streamList = updatedThread.messages.toMutableList()
                                             if (streamList.size > aiIndex) {
                                                 streamList[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
