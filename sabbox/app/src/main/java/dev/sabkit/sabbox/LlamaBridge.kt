@@ -13,13 +13,15 @@ import java.io.File
 object LlamaBridge {
 
     private var isJniLoaded = false
+    private var loadErrorMsg = ""
 
     init {
         try {
+            System.loadLibrary("llama")
             System.loadLibrary("llama_jni")
             isJniLoaded = true
         } catch (e: Throwable) {
-            e.printStackTrace()
+            loadErrorMsg = e.localizedMessage ?: e.message ?: "Erreur de lien JNI"
             isJniLoaded = false
         }
     }
@@ -58,13 +60,16 @@ object LlamaBridge {
                         }
                         return@flow
                     }
+                } else {
+                    emit("Erreur C++ nativeInit handle == 0 pour le fichier ${modelFile.name}.")
+                    return@flow
                 }
-            } catch (e: Exception) {
-                emit("Erreur d'inférence C++ native llama.cpp : ${e.localizedMessage}")
+            } catch (e: Throwable) {
+                emit("Erreur d'inférence C++ native llama.cpp : ${e.localizedMessage ?: e.message}")
                 return@flow
             }
         }
 
-        emit("Erreur de chargement JNI libllama_jni.so.")
+        emit("Erreur de chargement JNI libllama_jni.so : $loadErrorMsg")
     }
 }
