@@ -86,6 +86,13 @@ fun SabShareApp(manager: ShareManager) {
 
     val totalGroupSpent = groupExpenses.sumOf { it.totalAmount }
 
+    val chartSlices = remember(groupExpenses) {
+        val colors = listOf(SabBrandGold, Color(0xFF4CAF50), Color(0xFFFF5252), Color(0xFF3F51B5))
+        groupExpenses.mapIndexed { idx, item ->
+            ChartSlice(item.totalAmount.toFloat(), colors[idx % colors.size], item.title)
+        }
+    }
+
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
@@ -124,54 +131,55 @@ fun SabShareApp(manager: ShareManager) {
 
                 Spacer(Modifier.height(14.dp))
 
-                // Hero Group Balance Banner
+                // Hero Group Summary Card with Animated Donut Chart
                 Card(
                     colors = CardDefaults.cardColors(containerColor = SabSurfaceElevated),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, SabBorder, RoundedCornerShape(12.dp))
+                        .border(1.dp, SabBorder, RoundedCornerShape(14.dp))
                         .animateContentSize()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text("TOTAL DÉPENSES DE GROUPE", style = MaterialTheme.typography.labelSmall, color = SabTextMuted)
-                                Text(
-                                    "${String.format(Locale.FRANCE, "%.2f", totalGroupSpent)} €",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = SabAccentText,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 24.sp
-                                )
-                            }
+                    Row(
+                        modifier = Modifier
+                            .padding(14.dp)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("TOTAL DÉPENSES DE GROUPE", style = MaterialTheme.typography.labelSmall, color = SabTextMuted)
+                            Text(
+                                "${String.format(Locale.FRANCE, "%.2f", totalGroupSpent)} €",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = SabAccentText,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 24.sp
+                            )
 
-                            Icon(Icons.Default.Group, contentDescription = null, tint = SabAccent, modifier = Modifier.size(28.dp))
-                        }
+                            Spacer(Modifier.height(10.dp))
 
-                        Spacer(Modifier.height(8.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
                             Text(
                                 "🍕 ${groupExpenses.size} événements partagés",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = SabTextPrimary,
                                 fontSize = 11.sp
                             )
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                "🛠️ ${loans.count { !it.isReturned }} prêts en cours",
+                                "🛠️ ${loans.count { !it.isReturned }} prêts d'objets en cours",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = SabTextMuted,
                                 fontSize = 11.sp
                             )
                         }
+
+                        // Custom Animated Donut Chart
+                        SabDonutChart(
+                            slices = chartSlices,
+                            centerTitle = "GROUPE",
+                            centerValue = totalGroupSpent
+                        )
                     }
                 }
 

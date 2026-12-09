@@ -34,7 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -54,6 +53,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -87,6 +87,13 @@ fun SabBudgetApp(manager: BudgetManager) {
     val totalFixed = subscriptions.sumOf { it.monthlyCost }
     val totalDaily = expenses.sumOf { it.amount }
     val totalBudget = totalFixed + totalDaily
+
+    val chartSlices = remember(totalFixed, totalDaily) {
+        listOf(
+            ChartSlice(totalFixed.toFloat(), SabBrandGold, "Charges Fixes"),
+            ChartSlice(totalDaily.toFloat(), Color(0xFF3F51B5), "Dépenses Quotidiennes")
+        )
+    }
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -126,67 +133,65 @@ fun SabBudgetApp(manager: BudgetManager) {
 
                 Spacer(Modifier.height(14.dp))
 
-                // Hero Budget Summary Card (Mastery Gauge)
+                // Hero Budget Summary Card with Custom Animated Donut Chart
                 Card(
                     colors = CardDefaults.cardColors(containerColor = SabSurfaceElevated),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, SabBorder, RoundedCornerShape(12.dp))
+                        .border(1.dp, SabBorder, RoundedCornerShape(14.dp))
                         .animateContentSize()
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text("SOLDE DÉPENSÉ DU MOIS", style = MaterialTheme.typography.labelSmall, color = SabTextMuted)
+                    Row(
+                        modifier = Modifier
+                            .padding(14.dp)
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("SOLDE DÉPENSÉ DU MOIS", style = MaterialTheme.typography.labelSmall, color = SabTextMuted)
+                            Text(
+                                "${String.format(Locale.FRANCE, "%.2f", totalBudget)} €",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = SabAccentText,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 24.sp
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(color = SabBrandGold, shape = RoundedCornerShape(4.dp), modifier = Modifier.size(10.dp)) {}
+                                Spacer(Modifier.width(6.dp))
                                 Text(
-                                    "${String.format("%.2f", totalBudget)} €",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = SabAccentText,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 24.sp
+                                    "Charges : ${String.format(Locale.FRANCE, "%.0f", totalFixed)}€",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = SabTextPrimary,
+                                    fontSize = 11.sp
                                 )
                             }
 
-                            Icon(Icons.AutoMirrored.Filled.ReceiptLong, contentDescription = null, tint = SabAccent, modifier = Modifier.size(28.dp))
+                            Spacer(Modifier.height(4.dp))
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Surface(color = Color(0xFF3F51B5), shape = RoundedCornerShape(4.dp), modifier = Modifier.size(10.dp)) {}
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    "Quotidien : ${String.format(Locale.FRANCE, "%.0f", totalDaily)}€",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = SabTextMuted,
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
 
-                        Spacer(Modifier.height(10.dp))
-
-                        val fixedPercentage = if (totalBudget > 0) (totalFixed / totalBudget).toFloat() else 0.5f
-                        LinearProgressIndicator(
-                            progress = { fixedPercentage },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp)
-                                .border(1.dp, SabBorder, RoundedCornerShape(4.dp)),
-                            color = SabAccent,
-                            trackColor = SabSurface,
+                        // Custom Animated Donut Chart
+                        SabDonutChart(
+                            slices = chartSlices,
+                            centerTitle = "TOTAL",
+                            centerValue = totalBudget
                         )
-
-                        Spacer(Modifier.height(8.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                "🏠 Charges Fixes : ${String.format("%.2f", totalFixed)}€",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = SabTextPrimary,
-                                fontSize = 11.sp
-                            )
-                            Text(
-                                "🛒 Quotidien : ${String.format("%.2f", totalDaily)}€",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = SabTextMuted,
-                                fontSize = 11.sp
-                            )
-                        }
                     }
                 }
 
