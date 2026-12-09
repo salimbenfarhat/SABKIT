@@ -56,7 +56,7 @@ class SabBrainProvider : ContentProvider() {
 
         documents.forEachIndexed { index, doc ->
             cursor.addRow(
-                arrayOf(
+                arrayOf<Any?>(
                     index.toLong(),
                     doc.fileName,
                     doc.relativePath,

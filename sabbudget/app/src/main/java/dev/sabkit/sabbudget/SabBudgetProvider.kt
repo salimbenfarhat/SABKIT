@@ -32,13 +32,13 @@ class SabBudgetProvider : ContentProvider() {
 
         val totalSubs = subscriptions.sumOf { it.monthlyCost }
         val subsContent = subscriptions.joinToString("\n") { "• ${it.name} : ${it.monthlyCost}€ / mois" }
-        cursor.addRow(arrayOf(1L, "abonnements.md", "finances/abonnements.md", "BUDGET", "# Abonnements Mensuels\nTotal : ${totalSubs}€ / mois\n$subsContent", System.currentTimeMillis()))
+        cursor.addRow(arrayOf<Any?>(1L, "abonnements.md", "finances/abonnements.md", "BUDGET", "# Abonnements Mensuels\nTotal : ${totalSubs}€ / mois\n$subsContent", System.currentTimeMillis()))
 
         val debtsContent = debts.joinToString("\n") {
             if (it.isIoweThem) "• Je dois ${it.amount}€ à ${it.friendName} (${it.note})"
             else "• ${it.friendName} me doit ${it.amount}€ (${it.note})"
         }
-        cursor.addRow(arrayOf(2L, "comptes-amis.md", "finances/comptes-amis.md", "BUDGET", "# Dettes & Prêts Amis\n$debtsContent", System.currentTimeMillis()))
+        cursor.addRow(arrayOf<Any?>(2L, "comptes-amis.md", "finances/comptes-amis.md", "BUDGET", "# Dettes & Prêts Amis\n$debtsContent", System.currentTimeMillis()))
 
         return cursor
     }

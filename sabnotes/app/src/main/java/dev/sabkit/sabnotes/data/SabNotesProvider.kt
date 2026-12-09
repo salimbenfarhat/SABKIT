@@ -28,7 +28,7 @@ class SabNotesProvider : ContentProvider() {
 
         notes.forEachIndexed { index, note ->
             matrixCursor.addRow(
-                arrayOf(
+                arrayOf<Any?>(
                     index.toLong() + 1,
                     note.content,
                     note.createdAt,

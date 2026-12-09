@@ -33,7 +33,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MovieFilter
-import androidx.compose.material.icons.filled.NoteAdd
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.SmartToy
@@ -370,7 +370,7 @@ fun HomeMainLayout(
                                 SabkitAppCard(
                                     title = "SABNOTES",
                                     subtitle = "Capture & Dictée Vocale 🎙️",
-                                    icon = Icons.Default.NoteAdd,
+                                    icon = Icons.AutoMirrored.Filled.NoteAdd,
                                     modifier = Modifier.weight(1f),
                                     onLaunch = { AppHelper.launchSabkitApp(context, "sabnotes") }
                                 )

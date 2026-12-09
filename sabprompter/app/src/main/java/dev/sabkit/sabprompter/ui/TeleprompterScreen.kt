@@ -32,9 +32,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FlipCameraAndroid
 
-import androidx.compose.material.icons.filled.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.filled.FormatAlignRight
 import androidx.compose.material.icons.filled.FormatAlignCenter
-import androidx.compose.material.icons.filled.FormatAlignRight
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Flip
 import androidx.compose.material.icons.filled.Pause
@@ -95,7 +96,7 @@ fun TeleprompterScreen(
 ) {
 
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
 
 
@@ -482,7 +483,7 @@ fun TeleprompterScreen(
                     Row {
                         IconButton(onClick = { textAlign = TextAlign.Left }) {
                             Icon(
-                                imageVector = Icons.Default.FormatAlignLeft,
+                                imageVector = Icons.AutoMirrored.Filled.FormatAlignLeft,
                                 contentDescription = "Gauche",
                                 tint = if (textAlign == TextAlign.Left) SabAccent else SabTextMuted
                             )
@@ -496,7 +497,7 @@ fun TeleprompterScreen(
                         }
                         IconButton(onClick = { textAlign = TextAlign.Right }) {
                             Icon(
-                                imageVector = Icons.Default.FormatAlignRight,
+                                imageVector = Icons.AutoMirrored.Filled.FormatAlignRight,
                                 contentDescription = "Droite",
                                 tint = if (textAlign == TextAlign.Right) SabAccent else SabTextMuted
                             )

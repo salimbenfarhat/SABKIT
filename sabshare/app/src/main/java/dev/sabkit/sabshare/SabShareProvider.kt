@@ -35,10 +35,10 @@ class SabShareProvider : ContentProvider() {
             if (it.isLentByMe) "• Prêté à ${it.friendName} : ${it.itemName} $status"
             else "• Emprunté à ${it.friendName} : ${it.itemName} $status"
         }
-        cursor.addRow(arrayOf(1L, "prets-objets.md", "partage/prets-objets.md", "SHARE", "# Prêts & Emprunts d'Objets\n$loansContent", System.currentTimeMillis()))
+        cursor.addRow(arrayOf<Any?>(1L, "prets-objets.md", "partage/prets-objets.md", "SHARE", "# Prêts & Emprunts d'Objets\n$loansContent", System.currentTimeMillis()))
 
         sharedNotes.forEachIndexed { idx, note ->
-            cursor.addRow(arrayOf((idx + 2).toLong(), "${note.title.lowercase().replace(" ", "-")}.md", "partage/${note.title}.md", "SHARE", "# ${note.title}\nPartagé avec : ${note.sharedWith}\n\n${note.content}", System.currentTimeMillis()))
+            cursor.addRow(arrayOf<Any?>((idx + 2).toLong(), "${note.title.lowercase().replace(" ", "-")}.md", "partage/${note.title}.md", "SHARE", "# ${note.title}\nPartagé avec : ${note.sharedWith}\n\n${note.content}", System.currentTimeMillis()))
         }
 
         return cursor
