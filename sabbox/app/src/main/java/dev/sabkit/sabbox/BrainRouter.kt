@@ -9,7 +9,6 @@ object BrainRouter {
     fun get(provider: BrainProvider): Brain = when (provider) {
         BrainProvider.GEMINI -> GeminiBrain
         BrainProvider.GROQ -> GroqBrain
-        BrainProvider.LOCAL -> LocalBrain
     }
 
     suspend fun askWithRagContext(
@@ -25,7 +24,6 @@ object BrainRouter {
         val apiKey = when (provider) {
             BrainProvider.GEMINI -> settingsManager.geminiApiKey
             BrainProvider.GROQ -> settingsManager.groqApiKey
-            BrainProvider.LOCAL -> ""
         }
 
         if (!isRagEnabled) {
@@ -75,18 +73,10 @@ object BrainRouter {
         baseSystemPrompt: String,
         isRagEnabled: Boolean = false
     ): Flow<Pair<String, List<String>>> = flow {
-        if (provider == BrainProvider.LOCAL) {
-            LocalBrain.askStreamWithContext(context, question, modelName).collect { accumulatedText ->
-                emit(Pair(accumulatedText, emptyList()))
-            }
-            return@flow
-        }
-
         val settingsManager = SettingsManager(context)
         val apiKey = when (provider) {
             BrainProvider.GEMINI -> settingsManager.geminiApiKey
             BrainProvider.GROQ -> settingsManager.groqApiKey
-            BrainProvider.LOCAL -> ""
         }
 
         if (!isRagEnabled) {

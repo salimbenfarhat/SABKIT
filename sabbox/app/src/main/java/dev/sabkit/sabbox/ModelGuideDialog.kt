@@ -71,12 +71,6 @@ object ModelGuideData {
             provider = "Groq LLaMA",
             description = "Modèle compact à réponse quasi-instantanée sur l'infrastructure d'accélération Groq LPU.",
             tags = listOf("⚡ Réponse Instantanée", "💬 Discussion")
-        ),
-        ModelCapability(
-            modelName = "LocalBrain (GGUF / MediaPipe)",
-            provider = "Hors-Ligne / MediaPipe GenAI",
-            description = "Inférence IA 100% locale propulsée par le moteur officiel Google MediaPipe GenAI (LlmInference). Exécution matérielle sur la puce GPU/NPU de votre smartphone avec Llama 3.2 1B & Phi-3. Confidentialité totale.",
-            tags = listOf("🔒 100% Confidentiel", "📴 MediaPipe GenAI", "⚡ Accélération GPU/NPU")
         )
     )
 }

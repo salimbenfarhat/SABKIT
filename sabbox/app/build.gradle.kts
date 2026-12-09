@@ -17,9 +17,7 @@ plugins {
 
 android {
     namespace = "dev.sabkit.sabbox"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.sabkit.sabbox"
@@ -31,11 +29,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
         buildConfigField("String", "GROQ_API_KEY", "\"$groqApiKey\"")
-        ndk {
-            abiFilters.add("arm64-v8a")
-        }
     }
-
 
     buildTypes {
         release {
@@ -53,14 +47,7 @@ android {
         compose = true
         buildConfig = true
     }
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
-    }
 }
-
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
@@ -83,5 +70,3 @@ dependencies {
     implementation(libs.generative.ai)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
-
-
