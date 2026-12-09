@@ -62,7 +62,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                SabShareApp(manager)
+                var showSplash by remember { mutableStateOf(true) }
+                if (showSplash) {
+                    SplashScreen(
+                        onSplashFinished = { showSplash = false }
+                    )
+                } else {
+                    SabShareApp(manager)
+                }
             }
         }
     }

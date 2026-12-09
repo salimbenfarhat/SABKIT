@@ -3,7 +3,6 @@ package dev.sabkit.sabbudget
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,9 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,7 +62,14 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                SabBudgetApp(manager)
+                var showSplash by remember { mutableStateOf(true) }
+                if (showSplash) {
+                    SplashScreen(
+                        onSplashFinished = { showSplash = false }
+                    )
+                } else {
+                    SabBudgetApp(manager)
+                }
             }
         }
     }
@@ -209,7 +214,7 @@ fun SabBudgetApp(manager: BudgetManager) {
                                         subscriptions = newList
                                         manager.saveSubscriptions(newList)
                                     } else {
-                                        val newList = debts + DebtItem(System.currentTimeMillis().toString(), nameInput, amount, isIoweThem = false, note = "Ajouté récémmence")
+                                        val newList = debts + DebtItem(System.currentTimeMillis().toString(), nameInput, amount, isIoweThem = false, note = "Ajouté récemment")
                                         debts = newList
                                         manager.saveDebts(newList)
                                     }
