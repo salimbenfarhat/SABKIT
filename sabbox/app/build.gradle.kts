@@ -71,6 +71,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.generative.ai)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("com.google.mediapipe:tasks-genai:0.10.35")
 }
+
 

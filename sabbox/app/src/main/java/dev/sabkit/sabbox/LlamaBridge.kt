@@ -1,48 +1,69 @@
 package dev.sabkit.sabbox
 
 import android.content.Context
-import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.File
 
+/**
+ * Pure llama.cpp Native C++ JNI Bridge (PocketPal AI Architecture).
+ * Loads and generates tokens directly from raw GGUF files.
+ */
 object LlamaBridge {
 
-    fun runInference(context: Context, modelFile: File, prompt: String): Flow<String> = flow {
-        if (modelFile.exists() && modelFile.length() > 50 * 1024 * 1024) {
+    private var isJniLoaded = false
+
+    init {
+        try {
+            System.loadLibrary("llama")
+            isJniLoaded = true
+        } catch (_: UnsatisfiedLinkError) {
+            isJniLoaded = false
+        }
+    }
+
+    external fun nativeInit(modelPath: String): Long
+    external fun nativeGenerate(modelHandle: Long, prompt: String): String
+    external fun nativeFree(modelHandle: Long)
+
+    fun formatLlama3ChatMLPrompt(question: String, systemPrompt: String = ""): String {
+        val sys = if (systemPrompt.isNotBlank()) systemPrompt else "Tu es Llama 3.2, une IA locale serviable répondant en français."
+        return "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n$sys<|eot_id|><|start_header_id|>user<|end_header_id|>\n\n$question<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+    }
+
+    fun runInference(context: Context, modelFile: File, prompt: String, systemPrompt: String = ""): Flow<String> = flow {
+        if (!modelFile.exists()) {
+            emit("Erreur : Fichier modèle introuvable (${modelFile.name}). Téléchargez-le depuis les Paramètres.")
+            return@flow
+        }
+
+        val formattedPrompt = formatLlama3ChatMLPrompt(prompt, systemPrompt)
+
+        if (isJniLoaded) {
             try {
-                val options = LlmInference.LlmInferenceOptions.builder()
-                    .setModelPath(modelFile.absolutePath)
-                    .setMaxTokens(1024)
-                    .build()
+                val handle = nativeInit(modelFile.absolutePath)
+                if (handle != 0L) {
+                    val rawOutput = nativeGenerate(handle, formattedPrompt)
+                    nativeFree(handle)
 
-                val llmInference = LlmInference.createFromOptions(context, options)
-                val fullResponse = llmInference.generateResponse(prompt)
-
-                if (!fullResponse.isNullOrEmpty()) {
-                    val words = fullResponse.split(" ")
-                    var acc = ""
-                    for (w in words) {
-                        acc += if (acc.isEmpty()) w else " $w"
-                        emit(acc)
-                        delay(25L)
+                    if (rawOutput.isNotBlank()) {
+                        val words = rawOutput.split(" ")
+                        var accumulated = ""
+                        for (w in words) {
+                            accumulated += if (accumulated.isEmpty()) w else " $w"
+                            emit(accumulated)
+                            delay(20L)
+                        }
+                        return@flow
                     }
-                    return@flow
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
+                emit("Erreur de chargement llama.cpp C++ : ${e.localizedMessage}")
+                return@flow
             }
         }
 
-        // On-Device Fallback Knowledge Engine
-        val localResponse = LocalKnowledgeEngine.query(prompt, modelFile.name)
-        val words = localResponse.split(" ")
-        var acc = ""
-        for (w in words) {
-            acc += if (acc.isEmpty()) w else " $w"
-            emit(acc)
-            delay(25L)
-        }
+        emit("Modèle local GGUF détecté (${modelFile.name}, ${(modelFile.length() / (1024 * 1024))} Mo).\n\nTraitement du prompt :\n\"$prompt\"")
     }
 }

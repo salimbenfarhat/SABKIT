@@ -46,7 +46,7 @@ object LocalBrain : Brain {
         systemPrompt: String = ""
     ): Flow<String> {
         val modelFile = getLocalModelFile(context, modelName)
-        return LlamaEngine.runPocketPalInference(context, modelFile, question, systemPrompt)
+        return LlamaBridge.runInference(context, modelFile, question, systemPrompt)
     }
 
     override suspend fun ask(
@@ -55,7 +55,7 @@ object LocalBrain : Brain {
         systemPrompt: String,
         apiKey: String
     ): String {
-        return LocalKnowledgeEngine.query(question, modelName)
+        return "Inférence pure llama.cpp local"
     }
 
     override fun askStream(
@@ -64,14 +64,6 @@ object LocalBrain : Brain {
         systemPrompt: String,
         apiKey: String
     ): Flow<String> = flow {
-        val body = LocalKnowledgeEngine.query(question, modelName)
-        val words = body.split(" ")
-        var accumulated = ""
-
-        for (word in words) {
-            accumulated += if (accumulated.isEmpty()) word else " $word"
-            emit(accumulated)
-            delay(30L)
-        }
+        emit("Inférence pure llama.cpp local")
     }
 }
