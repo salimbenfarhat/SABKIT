@@ -17,7 +17,6 @@ object LlamaBridge {
 
     init {
         try {
-            System.loadLibrary("llama")
             System.loadLibrary("llama_jni")
             isJniLoaded = true
         } catch (e: Throwable) {

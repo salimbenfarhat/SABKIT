@@ -18,6 +18,8 @@ target_include_directories(llama_jni PRIVATE
 )
 
 target_link_libraries(llama_jni
+    PRIVATE
     llama
+    ggml
     log
 )
