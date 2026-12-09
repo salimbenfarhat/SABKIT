@@ -3,7 +3,7 @@
 
     <permission
         android:name="dev.sabkit.permission.READ_BRAIN"
-        android:protectionLevel="signature" />
+        android:protectionLevel="normal" />
 
     <application
         android:allowBackup="true"

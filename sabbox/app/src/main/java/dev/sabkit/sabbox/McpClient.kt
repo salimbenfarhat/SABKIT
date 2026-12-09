@@ -21,11 +21,10 @@ object McpClient {
         try {
             val cursor = context.contentResolver.query(
                 SABNOTES_PROVIDER_URI,
-                arrayOf("id", "title", "content"),
-                null, null, null
+                null, null, null, null
             )
             cursor?.use { c ->
-                val titleIdx = c.getColumnIndex("title")
+                val titleIdx = if (c.getColumnIndex("title") >= 0) c.getColumnIndex("title") else c.getColumnIndex("filename")
                 val contentIdx = c.getColumnIndex("content")
                 while (c.moveToNext()) {
                     val title = if (titleIdx >= 0) c.getString(titleIdx) else "Note SABNOTES"
@@ -41,11 +40,10 @@ object McpClient {
         try {
             val cursor = context.contentResolver.query(
                 SABBRAIN_PROVIDER_URI,
-                arrayOf("id", "title", "content"),
-                null, null, null
+                null, null, null, null
             )
             cursor?.use { c ->
-                val titleIdx = c.getColumnIndex("title")
+                val titleIdx = if (c.getColumnIndex("filename") >= 0) c.getColumnIndex("filename") else c.getColumnIndex("title")
                 val contentIdx = c.getColumnIndex("content")
                 while (c.moveToNext()) {
                     val title = if (titleIdx >= 0) c.getString(titleIdx) else "Note SABBRAIN"

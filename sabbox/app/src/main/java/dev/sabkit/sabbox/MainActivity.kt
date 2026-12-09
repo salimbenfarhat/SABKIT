@@ -2,7 +2,6 @@ package dev.sabkit.sabbox
 
 import android.app.Activity
 import android.content.Context
-
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -24,7 +23,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
@@ -42,12 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
-
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import java.util.Locale
-
 
 enum class Screen { CHAT, SETTINGS }
 
@@ -79,7 +77,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -98,85 +95,93 @@ class MainActivity : ComponentActivity() {
                 lifecycleScope.launch {
                     val jsonBackup = BackupManager.generateBackupJson(this@MainActivity)
                     val result = googleSync.syncBackupToDrive(jsonBackup)
-                    if (result.isSuccess) {
-                        Toast.makeText(this@MainActivity, "Autorisation Google validée ! Sauvegarde synchronisée sur Google Drive.", Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this@MainActivity, "Connexion Google établie ! Sauvegarde prête pour le Drive.", Toast.LENGTH_SHORT).show()
-                    }
+                    val msg = if (result.isSuccess) "Sauvegarde Drive réussie" else "Erreur Drive: ${result.exceptionOrNull()?.message}"
+                    Toast.makeText(this@MainActivity, msg, Toast.LENGTH_LONG).show()
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainApp(
     isDarkMode: Boolean,
     onToggleTheme: () -> Unit
 ) {
     val context = LocalContext.current
-    val settingsManager = remember { SettingsManager(context) }
-    val profileManager = remember { ProfileManager(context) }
     val historyManager = remember { HistoryManager(context) }
+    val profileManager = remember { ProfileManager(context) }
 
     var currentScreen by remember { mutableStateOf(Screen.CHAT) }
+    var isIncognitoMode by remember { mutableStateOf(false) }
 
-    // Active Thread State
+    val incognitoMessages = remember { mutableStateListOf<ChatMessage>() }
+
     var activeThread by remember {
-        mutableStateOf(historyManager.getActiveThread() ?: historyManager.createNewThread())
+        mutableStateOf(historyManager.getThreads().firstOrNull() ?: historyManager.createNewThread())
     }
 
-    var isIncognitoMode by remember { mutableStateOf(false) }
-    val incognitoMessages = remember { mutableStateListOf<ChatMessage>() }
+    var showModelGuide by remember { mutableStateOf(false) }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    when (currentScreen) {
-        Screen.CHAT -> {
-            ModalNavigationDrawer(
-                drawerState = drawerState,
-                drawerContent = {
-                    HistoryDrawerContent(
-                        historyManager = historyManager,
-                        activeThreadId = activeThread.id,
-                        isIncognitoActive = isIncognitoMode,
-                        isDarkMode = isDarkMode,
-                        onToggleTheme = onToggleTheme,
-                        onOpenGuide = {
-                            scope.launch { drawerState.close() }
-                            // Open model guide
-                        },
-                        onOpenSettings = {
-                            scope.launch { drawerState.close() }
-                            currentScreen = Screen.SETTINGS
-                        },
-                        onExportChat = {
-                            scope.launch { drawerState.close() }
-                            ChatExportHelper.exportChatThread(context, activeThread)
-                        },
-                        onIncognitoToggled = { active ->
-                            isIncognitoMode = active
-                            if (active) {
-                                incognitoMessages.clear()
-                            }
-                        },
-                        onThreadSelected = { thread ->
-                            isIncognitoMode = false
-                            activeThread = thread
-                            historyManager.activeThreadId = thread.id
-                        },
-                        onNewThreadClicked = {
-                            isIncognitoMode = false
-                            val newThread = historyManager.createNewThread()
-                            activeThread = newThread
-                        },
-                        onCloseDrawer = {
-                            scope.launch { drawerState.close() }
-                        }
-                    )
-                }
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = !isIncognitoMode,
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = SabSurfaceElevated
             ) {
+                HistoryDrawerContent(
+                    historyManager = historyManager,
+                    activeThreadId = activeThread.id,
+                    isIncognitoActive = isIncognitoMode,
+                    isDarkMode = isDarkMode,
+                    onToggleTheme = onToggleTheme,
+                    onOpenGuide = {
+                        showModelGuide = true
+                        scope.launch { drawerState.close() }
+                    },
+                    onOpenSettings = {
+                        currentScreen = Screen.SETTINGS
+                        scope.launch { drawerState.close() }
+                    },
+                    onExportChat = {
+                        ChatExportHelper.exportChatThread(context, activeThread)
+                        scope.launch { drawerState.close() }
+                    },
+                    onIncognitoToggled = { enabled ->
+                        isIncognitoMode = enabled
+                        if (enabled && incognitoMessages.isEmpty()) {
+                            incognitoMessages.add(
+                                ChatMessage(
+                                    role = "Système",
+                                    text = "🕵️ Mode Éphémère (Incognito) activé. Vos questions et réponses ne seront pas enregistrées."
+                                )
+                            )
+                        }
+                        scope.launch { drawerState.close() }
+                    },
+                    onThreadSelected = { selected ->
+                        activeThread = selected
+                        isIncognitoMode = false
+                        scope.launch { drawerState.close() }
+                    },
+                    onNewThreadClicked = {
+                        val newThread = historyManager.createNewThread()
+                        activeThread = newThread
+                        isIncognitoMode = false
+                        scope.launch { drawerState.close() }
+                    },
+                    onCloseDrawer = { scope.launch { drawerState.close() } }
+                )
+            }
+        }
+    ) {
+        when (currentScreen) {
+            Screen.CHAT -> {
                 SabboxScreen(
                     activeThread = activeThread,
                     isIncognitoMode = isIncognitoMode,
@@ -185,30 +190,37 @@ fun MainApp(
                     historyManager = historyManager,
                     isDarkMode = isDarkMode,
                     onToggleTheme = onToggleTheme,
-                    onToggleIncognito = { active ->
-                        isIncognitoMode = active
-                        if (active) incognitoMessages.clear()
+                    onToggleIncognito = { enabled ->
+                        isIncognitoMode = enabled
+                        if (enabled && incognitoMessages.isEmpty()) {
+                            incognitoMessages.add(
+                                ChatMessage(
+                                    role = "Système",
+                                    text = "🕵️ Mode Éphémère (Incognito) activé. Vos questions et réponses ne seront pas enregistrées."
+                                )
+                            )
+                        }
                     },
-                    onOpenDrawer = {
-                        scope.launch { drawerState.open() }
+                    onNewChatClicked = {
+                        val newThread = historyManager.createNewThread()
+                        activeThread = newThread
+                        isIncognitoMode = false
                     },
+                    onOpenDrawer = { scope.launch { drawerState.open() } },
                     onOpenSettings = { currentScreen = Screen.SETTINGS },
-                    onThreadUpdated = { updatedThread ->
-                        activeThread = updatedThread
+                    onThreadUpdated = { updated -> activeThread = updated }
+                )
+            }
+            Screen.SETTINGS -> {
+                SettingsScreen(
+                    onBackClicked = { currentScreen = Screen.CHAT },
+                    onClearHistoryClicked = {
+                        val newThread = historyManager.createNewThread()
+                        activeThread = newThread
+                        incognitoMessages.clear()
                     }
                 )
             }
-        }
-        Screen.SETTINGS -> {
-
-            SettingsScreen(
-                onBackClicked = { currentScreen = Screen.CHAT },
-                onClearHistoryClicked = {
-                    val newThread = historyManager.createNewThread()
-                    activeThread = newThread
-                    incognitoMessages.clear()
-                }
-            )
         }
     }
 }
@@ -223,17 +235,18 @@ fun SabboxScreen(
     isDarkMode: Boolean,
     onToggleTheme: () -> Unit,
     onToggleIncognito: (Boolean) -> Unit,
+    onNewChatClicked: () -> Unit,
     onOpenDrawer: () -> Unit,
     onOpenSettings: () -> Unit,
     onThreadUpdated: (ChatThread) -> Unit
 ) {
-
     var input by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var isRagEnabled by remember { mutableStateOf(false) }
+    var targetedNotes by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showNoteSelectionDialog by remember { mutableStateOf(false) }
 
     var activeProfile by remember { mutableStateOf(profileManager.getActiveProfile()) }
-
     var profileMenuExpanded by remember { mutableStateOf(false) }
 
     var currentProvider by remember(activeProfile) { mutableStateOf(activeProfile.provider) }
@@ -274,10 +287,9 @@ fun SabboxScreen(
 
     val currentMessages = if (isIncognitoMode) incognitoMessages else activeThread.messages
 
-
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header with Drawer Toggle, Title, Incognito Badge / Profile Selector, Guide & Settings Icon
+            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -296,7 +308,6 @@ fun SabboxScreen(
                     Spacer(Modifier.width(8.dp))
 
                     if (isIncognitoMode) {
-                        // Incognito Badge
                         Surface(
                             color = SabAccentSoft,
                             shape = MaterialTheme.shapes.small,
@@ -312,7 +323,6 @@ fun SabboxScreen(
                             )
                         }
                     } else {
-                        // Active Profile Badge Selector
                         Box {
                             Surface(
                                 color = SabSurfaceElevated,
@@ -366,12 +376,9 @@ fun SabboxScreen(
                 }
             }
 
-
-
-
             Spacer(Modifier.height(8.dp))
 
-            // Sub-header title & Contextual 1-Tap Export Button
+            // Sub-header title with 1-Tap New Chat (+) Icon and Export Share Button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -394,23 +401,37 @@ fun SabboxScreen(
                         modifier = Modifier.weight(1f)
                     )
 
-                    IconButton(
-                        onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "Exporter la discussion active",
-                            tint = SabAccent,
-                            modifier = Modifier.size(16.dp)
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = onNewChatClicked,
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Text(
+                                text = "+",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = SabAccent,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Spacer(Modifier.width(4.dp))
+
+                        IconButton(
+                            onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = "Exporter la discussion active",
+                                tint = SabAccent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
-
             }
 
             Spacer(Modifier.height(8.dp))
-
 
             // Chat Messages List
             LazyColumn(
@@ -436,8 +457,56 @@ fun SabboxScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Input Column with Model Chip & RAG Toggle Chip
+            // Input Column
             Column(modifier = Modifier.fillMaxWidth()) {
+
+                // Slash Command Autocompletion Popup (Scrollable & Clean UI)
+                if (input.startsWith("/")) {
+                    val matchingActions = McpActionExecutor.availableActions().filter {
+                        it.command.startsWith(input.trim().lowercase()) || input.trim() == "/"
+                    }
+
+                    if (matchingActions.isNotEmpty()) {
+                        Surface(
+                            color = SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 6.dp)
+                                .border(1.dp, SabAccent, MaterialTheme.shapes.medium)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(8.dp)
+                                    .heightIn(max = 180.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                Text(
+                                    "ACTIONS MCP DISPONIBLES (SLASH COMMANDS)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = SabAccentText,
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                                matchingActions.forEach { action ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                input = "${action.command} "
+                                            }
+                                            .padding(vertical = 4.dp, horizontal = 6.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(action.command, fontWeight = FontWeight.Bold, color = SabAccentText, fontSize = 13.sp)
+                                        Text(action.description, color = SabTextMuted, fontSize = 11.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -484,25 +553,44 @@ fun SabboxScreen(
                         }
                     }
 
-                    // RAG SABBRAIN Toggle Chip (Default OFF!)
-                    Surface(
-                        color = if (isRagEnabled) SabAccentSoft else SabSurfaceElevated,
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier
-                            .border(1.dp, if (isRagEnabled) SabAccent else SabBorder, MaterialTheme.shapes.small)
-                            .clickable { isRagEnabled = !isRagEnabled }
-                    ) {
-                        Text(
-                            text = if (isRagEnabled) "🧠 SABBRAIN : ON" else "🧠 SABBRAIN : OFF",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isRagEnabled) SabAccentText else SabTextMuted,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Targeted Notes Chip Button (📎)
+                        Surface(
+                            color = if (targetedNotes.isNotEmpty()) SabAccentSoft else SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, if (targetedNotes.isNotEmpty()) SabAccent else SabBorder, MaterialTheme.shapes.small)
+                                .clickable { showNoteSelectionDialog = true }
+                        ) {
+                            Text(
+                                text = if (targetedNotes.isEmpty()) "📎 Joindre" else "📎 (${targetedNotes.size})",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (targetedNotes.isNotEmpty()) SabAccentText else SabTextMuted,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
+
+                        // RAG SABBRAIN Toggle Chip
+                        Surface(
+                            color = if (isRagEnabled) SabAccentSoft else SabSurfaceElevated,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier
+                                .border(1.dp, if (isRagEnabled) SabAccent else SabBorder, MaterialTheme.shapes.small)
+                                .clickable { isRagEnabled = !isRagEnabled }
+                        ) {
+                            Text(
+                                text = if (isRagEnabled) "🧠 SABBRAIN : ON" else "🧠 SABBRAIN : OFF",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isRagEnabled) SabAccentText else SabTextMuted,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
-
 
                 Spacer(Modifier.height(8.dp))
 
@@ -538,7 +626,7 @@ fun SabboxScreen(
                     }
                 }
 
-                // Minimalist Input Row (Camera & Mic without circles + 1:1 Height Send Button)
+                // Minimalist Input Row
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -578,7 +666,7 @@ fun SabboxScreen(
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp),
-                        placeholder = { Text("Ta question...", color = SabTextMuted) },
+                        placeholder = { Text("Ta question ou /action...", color = SabTextMuted) },
                         enabled = !loading,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = SabSurface,
@@ -607,6 +695,33 @@ fun SabboxScreen(
                                 val promptLabel = if (q.isNotBlank()) q else "Analyse cette image / ce document"
                                 val userMsg = ChatMessage(role = "Toi", text = promptLabel)
 
+                                // Parse McpAction
+                                val (mcpAction, actionArgs) = McpActionExecutor.parseAction(q)
+
+                                if (mcpAction != null) {
+                                    val localResult = McpActionExecutor.executeLocalAction(mcpAction, actionArgs, context)
+                                    if (localResult != null) {
+                                        if (isIncognitoMode) {
+                                            incognitoMessages.add(userMsg)
+                                            incognitoMessages.add(ChatMessage(role = "Action MCP", text = localResult))
+                                        } else {
+                                            val updatedList = activeThread.messages.toMutableList().apply {
+                                                add(userMsg)
+                                                add(ChatMessage(role = "Action MCP", text = localResult))
+                                            }
+                                            val updatedThread = activeThread.copy(messages = updatedList, updatedAt = System.currentTimeMillis())
+                                            historyManager.updateThread(updatedThread)
+                                            onThreadUpdated(updatedThread)
+                                        }
+                                        input = ""
+                                        return@Button
+                                    }
+                                }
+
+                                val finalPrompt = if (mcpAction == McpAction.GRAS) {
+                                    "[DIRECTIVE STYLE IMPÉRATIVE: Rédige absolument TOUTE ta réponse en texte GRAS Markdown (**texte**)]\n$actionArgs"
+                                } else promptLabel
+
                                 if (isIncognitoMode) {
                                     incognitoMessages.add(userMsg)
                                     val aiPlaceholder = ChatMessage(role = activeProvider.displayName, text = "...")
@@ -618,9 +733,17 @@ fun SabboxScreen(
                                     loading = true
                                     scope.launch {
                                         val streamFlow = if (imageToAnalyze != null) {
-                                            BrainRouter.askWithImageStream(context, promptLabel, imageToAnalyze, activeModel, systemPrompt)
+                                            BrainRouter.askWithImageStream(context, finalPrompt, imageToAnalyze, activeModel, systemPrompt)
                                         } else {
-                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt, isRagEnabled)
+                                            BrainRouter.askStreamWithRagContext(
+                                                context = context,
+                                                provider = activeProvider,
+                                                question = finalPrompt,
+                                                modelName = activeModel,
+                                                baseSystemPrompt = systemPrompt,
+                                                isRagEnabled = isRagEnabled || targetedNotes.isNotEmpty(),
+                                                targetedFileNames = targetedNotes
+                                            )
                                         }
                                         streamFlow.collect { (chunkText, sources) ->
                                             incognitoMessages[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
@@ -653,12 +776,19 @@ fun SabboxScreen(
                                     loading = true
                                     scope.launch {
                                         val streamFlow = if (imageToAnalyze != null) {
-                                            BrainRouter.askWithImageStream(context, promptLabel, imageToAnalyze, activeModel, systemPrompt)
+                                            BrainRouter.askWithImageStream(context, finalPrompt, imageToAnalyze, activeModel, systemPrompt)
                                         } else {
-                                            BrainRouter.askStreamWithRagContext(context, activeProvider, promptLabel, activeModel, systemPrompt, isRagEnabled)
+                                            BrainRouter.askStreamWithRagContext(
+                                                context = context,
+                                                provider = activeProvider,
+                                                question = finalPrompt,
+                                                modelName = activeModel,
+                                                baseSystemPrompt = systemPrompt,
+                                                isRagEnabled = isRagEnabled || targetedNotes.isNotEmpty(),
+                                                targetedFileNames = targetedNotes
+                                            )
                                         }
                                         streamFlow.collect { (chunkText, sources) ->
-
                                             val streamList = updatedThread.messages.toMutableList()
                                             if (streamList.size > aiIndex) {
                                                 streamList[aiIndex] = ChatMessage(role = activeProvider.displayName, text = chunkText, sources = sources)
@@ -690,6 +820,22 @@ fun SabboxScreen(
                 }
             }
 
+            if (showNoteSelectionDialog) {
+                val availableNotes = remember { MemoryRetriever(context).fetchAllNotes() }
+                NoteSelectionDialog(
+                    availableNotes = availableNotes,
+                    initialSelected = targetedNotes,
+                    onDismiss = { showNoteSelectionDialog = false },
+                    onConfirm = { selected ->
+                        targetedNotes = selected
+                        showNoteSelectionDialog = false
+                        if (selected.isNotEmpty()) {
+                            isRagEnabled = true
+                        }
+                    }
+                )
+            }
+
             if (showModelGuide) {
                 ModelGuideDialog(
                     onDismiss = { showModelGuide = false }
@@ -698,11 +844,8 @@ fun SabboxScreen(
         }
     }
 }
+
 fun exportResponseToSabPrompter(context: Context, responseText: String) {
-
-
-
-
     val intent = Intent("dev.sabkit.sabprompter.IMPORT").apply {
         setPackage("dev.sabkit.sabprompter")
         putExtra(Intent.EXTRA_TITLE, "Script IA SABBOX")
@@ -777,7 +920,7 @@ fun MessageBubble(role: String, text: String, sources: List<String> = emptyList(
                     text = text,
                     textColor = if (isMe) SabOnAccent else SabTextPrimary
                 )
-                
+
                 if (sources.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     HorizontalDivider(color = SabBorder, thickness = 0.5.dp)

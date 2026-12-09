@@ -17,7 +17,8 @@ object BrainRouter {
         question: String,
         modelName: String,
         baseSystemPrompt: String,
-        isRagEnabled: Boolean = false
+        isRagEnabled: Boolean = false,
+        targetedFileNames: List<String> = emptyList()
     ): Pair<String, List<String>> {
         val settingsManager = SettingsManager(context)
 
@@ -33,10 +34,14 @@ object BrainRouter {
         }
 
         val retriever = MemoryRetriever(context)
-        val relevantNotes = retriever.search(question, maxResults = 3)
+        val relevantNotes = retriever.search(question, maxResults = 5, targetedFileNames = targetedFileNames)
         val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 
-        val mcpResources = McpClient.querySatelliteResources(context)
+        val mcpResources = if (targetedFileNames.isEmpty()) {
+            McpClient.querySatelliteResources(context)
+        } else {
+            McpClient.querySatelliteResources(context).filter { res -> targetedFileNames.contains(res.title) }
+        }
         mcpResources.forEach { res -> sourcesUsed.add("MCP (${res.sourceApp}): ${res.title}") }
 
         val mcpContextStr = if (mcpResources.isEmpty()) "" else {
@@ -71,7 +76,8 @@ object BrainRouter {
         question: String,
         modelName: String,
         baseSystemPrompt: String,
-        isRagEnabled: Boolean = false
+        isRagEnabled: Boolean = false,
+        targetedFileNames: List<String> = emptyList()
     ): Flow<Pair<String, List<String>>> = flow {
         val settingsManager = SettingsManager(context)
         val apiKey = when (provider) {
@@ -88,10 +94,14 @@ object BrainRouter {
         }
 
         val retriever = MemoryRetriever(context)
-        val relevantNotes = retriever.search(question, maxResults = 3)
+        val relevantNotes = retriever.search(question, maxResults = 5, targetedFileNames = targetedFileNames)
         val sourcesUsed = relevantNotes.map { it.fileName }.toMutableList()
 
-        val mcpResources = McpClient.querySatelliteResources(context)
+        val mcpResources = if (targetedFileNames.isEmpty()) {
+            McpClient.querySatelliteResources(context)
+        } else {
+            McpClient.querySatelliteResources(context).filter { res -> targetedFileNames.contains(res.title) }
+        }
         mcpResources.forEach { res -> sourcesUsed.add("MCP (${res.sourceApp}): ${res.title}") }
 
         val mcpContextStr = if (mcpResources.isEmpty()) "" else {

@@ -26,7 +26,7 @@ interface KnowledgeSource {
     /**
      * Recherche les notes pertinentes par rapport à une requête.
      */
-    suspend fun search(query: String, maxResults: Int = 3): List<BrainNote>
+    suspend fun search(query: String, maxResults: Int = 5, targetedFileNames: List<String> = emptyList()): List<BrainNote>
 }
 
 /**
@@ -37,25 +37,41 @@ class MemoryRetriever(private val context: Context) : KnowledgeSource {
 
     private val providerUri: Uri = Uri.parse("content://dev.sabkit.sabbrain.provider/notes")
 
-    override suspend fun search(query: String, maxResults: Int): List<BrainNote> = withContext(Dispatchers.IO) {
+    private val stopWords = setOf(
+        "c'est", "est", "quoi", "les", "des", "dans", "pour", "avec", "sur", "par",
+        "une", "un", "du", "de", "le", "la", "mon", "ma", "mes", "tes", "ses", "nos", "vos", "leurs"
+    )
+
+    override suspend fun search(query: String, maxResults: Int, targetedFileNames: List<String>): List<BrainNote> = withContext(Dispatchers.IO) {
         val allNotes = fetchAllNotes()
-        if (query.isBlank()) return@withContext emptyList()
+        if (allNotes.isEmpty()) return@withContext emptyList()
 
-        val searchTerms = query.lowercase().split(Regex("\\s+")).filter { it.length > 2 }
-        if (searchTerms.isEmpty()) return@withContext emptyList()
+        // Filtrage strict si l'utilisateur a joint/ciblé des notes précises
+        val candidateNotes = if (targetedFileNames.isNotEmpty()) {
+            allNotes.filter { note -> targetedFileNames.contains(note.fileName) || targetedFileNames.contains(note.relativePath) }
+        } else {
+            allNotes
+        }
 
-        val scoredNotes = allNotes.map { note ->
+        if (candidateNotes.isEmpty()) return@withContext emptyList()
+        if (query.isBlank()) return@withContext candidateNotes.take(maxResults)
+
+        val rawTerms = query.lowercase().split(Regex("\\s+")).map { it.trim('?', '!', '.', ',', '\'') }
+        val searchTerms = rawTerms.filter { it.length > 1 && !stopWords.contains(it) }
+        val finalTerms = if (searchTerms.isEmpty()) rawTerms.filter { it.length > 2 } else searchTerms
+
+        val scoredNotes = candidateNotes.map { note ->
             val contentLower = note.content.lowercase()
             val titleLower = note.fileName.lowercase()
 
             var score = 0
-            searchTerms.forEach { term ->
-                if (titleLower.contains(term)) score += 5
+            finalTerms.forEach { term ->
+                if (titleLower.contains(term)) score += 10
                 val occurrences = contentLower.split(term).size - 1
-                score += occurrences
+                score += (occurrences * 3)
             }
 
-            Pair(note, score)
+            Pair(note, if (targetedFileNames.isNotEmpty()) score + 100 else score)
         }
 
         scoredNotes
@@ -65,7 +81,7 @@ class MemoryRetriever(private val context: Context) : KnowledgeSource {
             .map { it.first }
     }
 
-    private fun fetchAllNotes(): List<BrainNote> {
+    fun fetchAllNotes(): List<BrainNote> {
         val notes = mutableListOf<BrainNote>()
 
         // 1. Essaie de lire via ContentProvider (IPC inter-applications)

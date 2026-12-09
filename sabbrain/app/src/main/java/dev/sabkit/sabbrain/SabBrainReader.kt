@@ -58,6 +58,14 @@ class SabBrainReader(private val context: Context) {
             """.trimIndent()
         )
 
+        File(savoirFolder, "maison-wifi.md").writeText(
+            """
+            # Code Wifi Maison
+            #wifi #maison #secret
+            - Code wifi maison : SABBOX2026
+            """.trimIndent()
+        )
+
         File(milieuFolder, "contexte-actuel.md").writeText(
             """
             # Contexte de développement
