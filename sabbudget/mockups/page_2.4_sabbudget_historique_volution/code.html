@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SABBUDGET — Historique &amp; Évolution</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-black': '#0A0A0C',
+        'brand-white': '#FAFAFC',
+        'brand-gold': '#D4AF37',
+        'brand-gold-light': '#B89218',
+        'accent': '#D4AF37',
+        'on-accent': '#000000',
+        'success': '#2ECC71',
+        'on-success': '#000000',
+        'warning': '#E9C349',
+        'on-warning': '#000000',
+        'error': '#FF5449',
+        'on-error': '#000000',
+        'chart-gold': '#D4AF37',
+        'chart-amber': '#E9C349',
+        'chart-slate': '#758EDA',
+        'chart-bronze': '#A28F5C',
+        'light-primary': '#B89218',
+        'light-on-primary': '#000000',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#1A1A1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1A1E',
+        'light-surface-elevated': '#F1F3F5',
+        'light-on-surface-elevated': '#1A1A1E',
+        'light-border': '#E9ECEF',
+        'light-border-control': '#CED4DA',
+        'light-text-primary': '#1A1A1E',
+        'light-text-secondary': '#495057',
+        'light-text-muted': '#868E96',
+        'light-accent-soft': '#FFF9E6',
+        'light-on-accent-soft': '#574500',
+        'light-accent-text': '#B89218',
+        'dark-primary': '#D4AF37',
+        'dark-on-primary': '#000000',
+        'dark-background': '#0A0A0C',
+        'dark-on-background': '#F8F9FA',
+        'dark-surface': '#121216',
+        'dark-on-surface': '#F8F9FA',
+        'dark-surface-elevated': '#1C1C24',
+        'dark-on-surface-elevated': '#F8F9FA',
+        'dark-border': '#2E2E38',
+        'dark-border-control': '#4A4A58',
+        'dark-text-primary': '#F8F9FA',
+        'dark-text-secondary': '#CED4DA',
+        'dark-text-muted': '#868E96',
+        'dark-accent-soft': '#2E250E',
+        'dark-on-accent-soft': '#FFE088',
+        'dark-accent-text': '#D4AF37',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'chart-draw': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'chart-draw': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'chart-draw': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-background flex flex-col gap-gutter-lg px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- En-tête contextuel -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="SabbudgetHome.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Retour au tableau SABBUDGET" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated text-dark-text-primary border border-dark-border hover:border-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Évolution du Budget</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Historique des mois passés</span>
+        </div>
+      </div>
+
+      <button type="button" id="range-btn" onclick="toggleRange()" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface border border-dark-border text-dark-accent-text font-label text-label-xs hover:border-accent transition-colors duration-state-change">
+        6 mois
+      </button>
+    </header>
+
+    <!-- Carte Hero : Moyenne & Graphique Canvas d'évolution -->
+    <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-gradient-to-b from-dark-surface-elevated to-dark-surface border border-dark-border p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary">Moyenne sur 6 mois</span>
+          <span data-design-text-token="display-lg" class="font-headline text-display-lg text-dark-text-primary tabular-nums">1 082,40 €</span>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-accent-soft border border-dark-border text-dark-accent-text font-label text-label-xs tabular-nums">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">trending_down</span>
+          <span>-6,4 % vs nov.</span>
+        </span>
+      </div>
+
+      <!-- Graphique Barres Canvas (Charges Fixes Or + Quotidien Indigo) -->
+      <div class="w-full pt-gutter-sm">
+        <canvas id="sabHistoryChart" width="660" height="260" class="w-full h-36"></canvas>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-dark-border">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-2.5 h-2.5 rounded-full bg-chart-gold"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary">Charges fixes</span>
+        </div>
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-2.5 h-2.5 rounded-full bg-chart-slate"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary">Quotidien</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Liste des mois passés -->
+    <section aria-label="Détail par mois" class="flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between px-gutter-xs">
+        <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">MOIS CLÔTURÉS</span>
+        <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">2026</span>
+      </div>
+
+      <article class="rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Novembre 2026</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted tabular-nums">Charges : 873 € · Quotidien : 211 €</span>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary tabular-nums">1 084,10 €</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-error tabular-nums">+69,32 €</span>
+        </div>
+      </article>
+
+      <article class="rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Octobre 2026</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted tabular-nums">Charges : 873 € · Quotidien : 270 €</span>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary tabular-nums">1 142,50 €</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-error tabular-nums">+127,72 €</span>
+        </div>
+      </article>
+
+      <article class="rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Septembre 2026</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted tabular-nums">Charges : 855 € · Quotidien : 141 €</span>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary tabular-nums">996,20 €</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-success tabular-nums">-18,58 €</span>
+        </div>
+      </article>
+
+      <article class="rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Août 2026</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted tabular-nums">Charges : 855 € · Quotidien : 360 €</span>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary tabular-nums">1 215,00 €</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-error tabular-nums">+200,22 €</span>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    var range6 = true;
+    function toggleRange() {
+      range6 = !range6;
+      document.getElementById('range-btn').textContent = range6 ? '6 mois' : '12 mois';
+    }
+
+    (function drawHistoryBars() {
+      var canvas = document.getElementById('sabHistoryChart');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width, h = canvas.height;
+      var data = [
+        { label: 'Juil', fixed: 855, daily: 185 },
+        { label: 'Août', fixed: 855, daily: 360 },
+        { label: 'Sept', fixed: 855, daily: 141 },
+        { label: 'Oct',  fixed: 873, daily: 270 },
+        { label: 'Nov',  fixed: 873, daily: 211 },
+        { label: 'Déc',  fixed: 873, daily: 142, active: true }
+      ];
+      var maxVal = 1350;
+      var padBottom = 38;
+      var chartH = h - padBottom - 16;
+      var colW = w / data.length;
+      var barW = 36;
+
+      ctx.clearRect(0, 0, w, h);
+      data.forEach(function(d, i) {
+        var x = i * colW + (colW - barW) / 2;
+        var fixedH = (d.fixed / maxVal) * chartH;
+        var dailyH = (d.daily / maxVal) * chartH;
+        var yFixed = h - padBottom - fixedH;
+        var yDaily = yFixed - dailyH - 4;
+
+        ctx.fillStyle = d.active ? '#D4AF37' : '#8A7324';
+        ctx.beginPath();
+        ctx.roundRect(x, yFixed, barW, fixedH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = d.active ? '#3F51B5' : '#2C387E';
+        ctx.beginPath();
+        ctx.roundRect(x, yDaily, barW, dailyH, 8);
+        ctx.fill();
+
+        ctx.fillStyle = d.active ? '#D4AF37' : '#868E96';
+        ctx.font = '600 20px "Spline Sans Mono", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.label, i * colW + colW / 2, h - 8);
+      });
+    })();
+  </script>
+
+
+</body></html>

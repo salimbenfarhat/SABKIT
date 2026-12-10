@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SABBUDGET — Charges Fixes &amp; Abonnements</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-black': '#0A0A0C',
+        'brand-white': '#FAFAFC',
+        'brand-gold': '#D4AF37',
+        'brand-gold-light': '#B89218',
+        'accent': '#D4AF37',
+        'on-accent': '#000000',
+        'success': '#2ECC71',
+        'on-success': '#000000',
+        'warning': '#E9C349',
+        'on-warning': '#000000',
+        'error': '#FF5449',
+        'on-error': '#000000',
+        'chart-gold': '#D4AF37',
+        'chart-amber': '#E9C349',
+        'chart-slate': '#758EDA',
+        'chart-bronze': '#A28F5C',
+        'light-primary': '#B89218',
+        'light-on-primary': '#000000',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#1A1A1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1A1E',
+        'light-surface-elevated': '#F1F3F5',
+        'light-on-surface-elevated': '#1A1A1E',
+        'light-border': '#E9ECEF',
+        'light-border-control': '#CED4DA',
+        'light-text-primary': '#1A1A1E',
+        'light-text-secondary': '#495057',
+        'light-text-muted': '#868E96',
+        'light-accent-soft': '#FFF9E6',
+        'light-on-accent-soft': '#574500',
+        'light-accent-text': '#B89218',
+        'dark-primary': '#D4AF37',
+        'dark-on-primary': '#000000',
+        'dark-background': '#0A0A0C',
+        'dark-on-background': '#F8F9FA',
+        'dark-surface': '#121216',
+        'dark-on-surface': '#F8F9FA',
+        'dark-surface-elevated': '#1C1C24',
+        'dark-on-surface-elevated': '#F8F9FA',
+        'dark-border': '#2E2E38',
+        'dark-border-control': '#4A4A58',
+        'dark-text-primary': '#F8F9FA',
+        'dark-text-secondary': '#CED4DA',
+        'dark-text-muted': '#868E96',
+        'dark-accent-soft': '#2E250E',
+        'dark-on-accent-soft': '#FFE088',
+        'dark-accent-text': '#D4AF37',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'chart-draw': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'chart-draw': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'chart-draw': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-background flex flex-col gap-gutter-lg px-page-margin py-gutter-lg pb-24 relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- En-tête -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-md bg-dark-accent-soft border border-dark-border flex items-center justify-center">
+          <span class="material-symbols-outlined text-dark-accent-text text-title-md" aria-hidden="true">account_balance_wallet</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">SABBUDGET</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Budget Solo · Décembre</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="SabbudgetHistory.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Historique des mois passés" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated text-dark-text-primary border border-dark-border hover:border-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+        </a>
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface border border-dark-border font-label text-label-xs text-dark-accent-text">100 % Solo</span>
+      </div>
+    </header>
+
+    <!-- Carte Hero : Solde Dépensé du Mois + SabDonutChart -->
+    <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-gradient-to-b from-dark-surface-elevated to-dark-surface border border-dark-border p-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary">Solde Dépensé du Mois</span>
+          <span data-design-text-token="display-lg" class="font-headline text-display-lg text-dark-text-primary tabular-nums">1 014,78 €</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">Répartition mensuelle</span>
+        </div>
+
+        <!-- SabDonutChart Canvas Animé (Or & Indigo) -->
+        <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+          <canvas id="sabDonutBudget" width="192" height="192" class="w-24 h-24"></canvas>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-text-primary tabular-nums">86 %</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">Fixes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Légende interactive avec montants détaillés -->
+      <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-sm border-t border-dark-border">
+        <a href="SabbudgetHome.html" class="rounded-sm bg-dark-background border border-accent px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-body-sm text-dark-accent-text" aria-hidden="true">home</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-primary tabular-nums">Charges : 873 €</span>
+        </a>
+        <a href="SabbudgetDaily.html" class="rounded-sm bg-dark-background border border-dark-border px-gutter-sm py-gutter-xs flex items-center gap-gutter-xs hover:border-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-sm text-chart-slate" aria-hidden="true">shopping_cart</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary tabular-nums">Quotidien : 142 €</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Onglets : Onglet 1 actif -->
+    <nav aria-label="Vues SABBUDGET" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-md bg-dark-surface border border-dark-border">
+      <a href="SabbudgetHome.html" class="text-center px-gutter-md py-gutter-sm rounded-sm bg-accent text-on-accent font-body text-label-lg">
+        Charges Fixes
+      </a>
+      <a href="SabbudgetDaily.html" class="text-center px-gutter-md py-gutter-sm rounded-sm text-dark-text-secondary hover:text-dark-text-primary font-body text-label-lg transition-colors duration-state-change">
+        Quotidien
+      </a>
+    </nav>
+
+    <!-- Onglet 1 : Charges Fixes & Abonnements -->
+    <section aria-label="Charges fixes et abonnements" class="flex flex-col gap-gutter-sm">
+      <article class="fixed-row rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-dark-accent-text text-title-md" aria-hidden="true">home</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Loyer</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Prélèvement le 05 du mois</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-accent-text tabular-nums">780,00 €</span>
+          <button type="button" onclick="this.closest(&#39;.fixed-row&#39;).remove()" aria-label="Supprimer Loyer" class="p-gutter-xs rounded-sm text-dark-text-muted hover:text-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="fixed-row rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-dark-accent-text text-title-md" aria-hidden="true">movie</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Netflix</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Prélèvement le 12 du mois</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-accent-text tabular-nums">19,99 €</span>
+          <button type="button" onclick="this.closest(&#39;.fixed-row&#39;).remove()" aria-label="Supprimer Netflix" class="p-gutter-xs rounded-sm text-dark-text-muted hover:text-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="fixed-row rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-dark-accent-text text-title-md" aria-hidden="true">music_note</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Spotify</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Prélèvement le 18 du mois</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-accent-text tabular-nums">10,99 €</span>
+          <button type="button" onclick="this.closest(&#39;.fixed-row&#39;).remove()" aria-label="Supprimer Spotify" class="p-gutter-xs rounded-sm text-dark-text-muted hover:text-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="fixed-row rounded-md bg-dark-surface border border-dark-border p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-dark-accent-text text-title-md" aria-hidden="true">bolt</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Électricité</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Prélèvement le 24 du mois</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-accent-text tabular-nums">62,02 €</span>
+          <button type="button" onclick="this.closest(&#39;.fixed-row&#39;).remove()" aria-label="Supprimer Électricité" class="p-gutter-xs rounded-sm text-dark-text-muted hover:text-error transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bouton Flottant (FAB +) -->
+    <a href="SabbudgetAddModal.html" aria-label="Ajouter une dépense ou charge fixe" class="fixed bottom-6 right-6 z-30 w-14 h-14 rounded-full bg-accent text-on-accent flex items-center justify-center shadow-lg transition-transform duration-state-change hover:scale-105 active:scale-95">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+    </a>
+  </div>
+
+  <script>
+    (function drawSabDonut() {
+      var canvas = document.getElementById('sabDonutBudget');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var cx = 96, cy = 96, r = 74, lw = 20;
+      var total = 1015;
+      var segments = [
+        { val: 873, color: '#D4AF37' },
+        { val: 142, color: '#3F51B5' }
+      ];
+      var start = -Math.PI / 2;
+      ctx.clearRect(0, 0, 192, 192);
+      ctx.lineCap = 'round';
+      ctx.lineWidth = lw;
+      segments.forEach(function(seg) {
+        var sweep = (seg.val / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.strokeStyle = seg.color;
+        ctx.arc(cx, cy, r, start + 0.05, start + sweep - 0.05);
+        ctx.stroke();
+        start += sweep;
+      });
+    })();
+  </script>
+
+
+</body></html>

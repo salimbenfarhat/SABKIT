@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SABPROMPTER — Téléprompteur Vidéo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-black': '#0A0A0C',
+        'brand-white': '#FAFAFC',
+        'brand-gold': '#D4AF37',
+        'brand-gold-light': '#B89218',
+        'accent': '#D4AF37',
+        'on-accent': '#000000',
+        'success': '#2ECC71',
+        'on-success': '#000000',
+        'warning': '#E9C349',
+        'on-warning': '#000000',
+        'error': '#FF5449',
+        'on-error': '#000000',
+        'chart-gold': '#D4AF37',
+        'chart-amber': '#E9C349',
+        'chart-slate': '#758EDA',
+        'chart-bronze': '#A28F5C',
+        'light-primary': '#B89218',
+        'light-on-primary': '#000000',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#1A1A1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1A1E',
+        'light-surface-elevated': '#F1F3F5',
+        'light-on-surface-elevated': '#1A1A1E',
+        'light-border': '#E9ECEF',
+        'light-border-control': '#CED4DA',
+        'light-text-primary': '#1A1A1E',
+        'light-text-secondary': '#495057',
+        'light-text-muted': '#868E96',
+        'light-accent-soft': '#FFF9E6',
+        'light-on-accent-soft': '#574500',
+        'light-accent-text': '#B89218',
+        'dark-primary': '#D4AF37',
+        'dark-on-primary': '#000000',
+        'dark-background': '#0A0A0C',
+        'dark-on-background': '#F8F9FA',
+        'dark-surface': '#121216',
+        'dark-on-surface': '#F8F9FA',
+        'dark-surface-elevated': '#1C1C24',
+        'dark-on-surface-elevated': '#F8F9FA',
+        'dark-border': '#2E2E38',
+        'dark-border-control': '#4A4A58',
+        'dark-text-primary': '#F8F9FA',
+        'dark-text-secondary': '#CED4DA',
+        'dark-text-muted': '#868E96',
+        'dark-accent-soft': '#2E250E',
+        'dark-on-accent-soft': '#FFE088',
+        'dark-accent-text': '#D4AF37',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'chart-draw': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'chart-draw': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'chart-draw': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <!-- Superposition caméra frontale studio plein écran -->
+  <div class="min-h-[884px] max-w-md mx-auto bg-gradient-to-b from-dark-surface-elevated via-dark-background to-dark-background flex flex-col justify-between gap-gutter-md px-page-margin py-gutter-lg relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Barre supérieure caméra, statut & orientation -->
+    <header class="flex items-center justify-between gap-gutter-sm z-10">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface border border-dark-border font-label text-label-xs text-dark-text-primary">
+          <span class="w-2 h-2 rounded-full bg-error"></span>
+          <span>REC · 00:24</span>
+        </span>
+        <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">SABPROMPTER</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" id="mirror-btn" onclick="toggleMirror()" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-accent-soft border border-accent text-dark-accent-text font-label text-label-xs">
+          Miroir
+        </button>
+        <button type="button" id="orient-btn" onclick="toggleOrientation()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface border border-dark-border text-dark-text-secondary font-label text-label-xs hover:border-accent">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">screen_rotation</span>
+          <span id="orient-label">Portrait</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scène studio : Incrustation caméra frontale + Bande de texte défilante -->
+    <main class="flex-1 flex flex-col justify-between gap-gutter-md py-gutter-xs relative">
+      <!-- Incrustation caméra frontale (PiP avec retour miroir) -->
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-dark-surface/80 border border-dark-border">
+          <span class="material-symbols-outlined text-body-sm text-dark-accent-text" aria-hidden="true">videocam</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-secondary">Caméra frontale</span>
+        </div>
+
+        <div id="pip-camera" class="w-24 h-28 rounded-lg bg-dark-surface-elevated border border-accent flex flex-col items-center justify-between p-gutter-xs relative overflow-hidden">
+          <div class="w-full flex items-center justify-between">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+            <span id="pip-mirror-tag" data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">MIROIR</span>
+          </div>
+          <span id="pip-silhouette" class="material-symbols-outlined text-display-lg text-dark-text-muted transition-transform duration-state-change -scale-x-100" aria-hidden="true">face</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">1080p</span>
+        </div>
+      </div>
+
+      <!-- Bande de texte défilante automatique -->
+      <div id="prompter-overlay" class="rounded-lg bg-dark-surface/85 border border-dark-border p-gutter-lg flex flex-col gap-gutter-md relative transition-opacity duration-state-change" style="opacity: 0.9;">
+        <!-- Ligne de guidage oculaire Or -->
+        <div class="flex items-center justify-between border-b border-accent pb-gutter-xs">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">LIGNE DE LECTURE</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">Source : SABBOX</span>
+        </div>
+
+        <p id="prompter-text" class="font-headline text-title-lg text-dark-text-primary leading-relaxed transition-transform duration-state-change">
+          Vos données, votre mémoire, vos finances — réunies sur un seul socle Android souverain, sans compromis. Bienvenue dans l&#39;écosystème SABKIT.
+        </p>
+
+        <p class="font-headline text-title-md text-dark-text-muted leading-relaxed">
+          Aujourd&#39;hui, nous passons en revue les sept applications satellites qui transforment votre quotidien numérique...
+        </p>
+      </div>
+    </main>
+
+    <!-- Contrôles de tournage : Vitesse, Opacité, Taille & Play/Pause -->
+    <footer class="rounded-lg bg-dark-surface border border-dark-border p-gutter-md flex flex-col gap-gutter-sm z-10">
+      <!-- Vitesse variable -->
+      <div class="flex items-center justify-between gap-gutter-md">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary w-16 shrink-0">Vitesse</span>
+        <input type="range" min="5" max="30" value="14" oninput="updateSpeed(this.value)" aria-label="Vitesse de défilement" class="w-full accent-brand-gold h-1.5 bg-dark-surface-elevated rounded-full cursor-pointer">
+        <span id="speed-val" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text tabular-nums w-10 text-right shrink-0">1.4x</span>
+      </div>
+
+      <!-- Opacité du bandeau -->
+      <div class="flex items-center justify-between gap-gutter-md">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary w-16 shrink-0">Opacité</span>
+        <input type="range" min="30" max="100" value="90" oninput="updateOpacity(this.value)" aria-label="Opacité du prompteur" class="w-full accent-brand-gold h-1.5 bg-dark-surface-elevated rounded-full cursor-pointer">
+        <span id="opacity-val" data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text tabular-nums w-10 text-right shrink-0">90%</span>
+      </div>
+
+      <!-- Taille de police + Play/Pause + Télécommande -->
+      <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-dark-border">
+        <div class="flex items-center gap-gutter-xs">
+          <button type="button" onclick="resizeText(-1)" aria-label="Réduire la police" class="w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border text-dark-text-primary font-label text-label-sm hover:border-accent">A-</button>
+          <button type="button" onclick="resizeText(1)" aria-label="Agrandir la police" class="w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border text-dark-text-primary font-label text-label-sm hover:border-accent">A+</button>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="play-btn" onclick="togglePlay()" class="inline-flex items-center justify-center gap-gutter-xs h-10 px-gutter-xl rounded-md bg-accent text-on-accent font-body text-label-lg transition-transform duration-state-change active:scale-95">
+          <span id="play-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+          <span id="play-label" data-design-text-token="label-lg">Pause</span>
+        </button>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Contrôle à distance Bluetooth" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated border border-dark-border text-dark-text-primary hover:border-accent">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings_remote</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    var playing = true;
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById('play-icon').textContent = playing ? 'pause' : 'play_arrow';
+      document.getElementById('play-label').textContent = playing ? 'Pause' : 'Lecture';
+    }
+    var mirrored = true;
+    function toggleMirror() {
+      mirrored = !mirrored;
+      var el = document.getElementById('pip-silhouette');
+      var tag = document.getElementById('pip-mirror-tag');
+      var btn = document.getElementById('mirror-btn');
+      el.style.transform = mirrored ? 'scaleX(-1)' : 'none';
+      tag.textContent = mirrored ? 'MIROIR' : 'NORMAL';
+      btn.className = mirrored
+        ? 'px-gutter-sm py-gutter-xs rounded-full bg-dark-accent-soft border border-accent text-dark-accent-text font-label text-label-xs'
+        : 'px-gutter-sm py-gutter-xs rounded-full bg-dark-surface border border-dark-border text-dark-text-secondary font-label text-label-xs';
+    }
+    var landscape = false;
+    function toggleOrientation() {
+      landscape = !landscape;
+      document.getElementById('orient-label').textContent = landscape ? 'Paysage' : 'Portrait';
+    }
+    function updateSpeed(val) {
+      document.getElementById('speed-val').textContent = (val / 10).toFixed(1) + 'x';
+    }
+    function updateOpacity(val) {
+      document.getElementById('opacity-val').textContent = val + '%';
+      document.getElementById('prompter-overlay').style.opacity = val / 100;
+    }
+    var sizes = ['text-title-md', 'text-title-lg', 'text-display-lg'];
+    var sizeIdx = 1;
+    function resizeText(delta) {
+      sizeIdx = Math.max(0, Math.min(sizes.length - 1, sizeIdx + delta));
+      var el = document.getElementById('prompter-text');
+      sizes.forEach(function(c) { el.classList.remove(c); });
+      el.classList.add(sizes[sizeIdx]);
+    }
+  </script>
+
+
+</body></html>

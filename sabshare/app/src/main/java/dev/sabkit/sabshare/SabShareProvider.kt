@@ -37,11 +37,12 @@ class SabShareProvider : ContentProvider() {
         cursor.addRow(arrayOf<Any?>(1L, "frais-partages.md", "partage/frais-partages.md", "SHARE", "# Dépenses de Groupe entre Amis\n$groupContent", System.currentTimeMillis()))
 
         val loansContent = loans.joinToString("\n") {
-            val status = if (it.isReturned) "[Rendu]" else "[En cours]"
-            if (it.isLentByMe) "• ${it.iconEmoji} Prêté à ${it.friendName} : ${it.itemName} $status"
-            else "• ${it.iconEmoji} Emprunté à ${it.friendName} : ${it.itemName} $status"
+            val status = if (it.isReturned) "[Rendu/Remboursé]" else "[En cours]"
+            val details = if (it.isMoneyLoan) "${it.amount}€" else it.itemName
+            if (it.isLentByMe) "• ${it.iconEmoji} Prêt d'argent/objet à ${it.friendName} : $details $status"
+            else "• ${it.iconEmoji} Emprunt d'argent/objet à ${it.friendName} : $details $status"
         }
-        cursor.addRow(arrayOf<Any?>(2L, "prets-objets.md", "partage/prets-objets.md", "SHARE", "# Prêts d'Objets entre Amis\n$loansContent", System.currentTimeMillis()))
+        cursor.addRow(arrayOf<Any?>(2L, "prets-objets-argent.md", "partage/prets-objets-argent.md", "SHARE", "# Prêts d'Objets & Dépannages d'Argent entre Amis\n$loansContent", System.currentTimeMillis()))
 
         return cursor
     }

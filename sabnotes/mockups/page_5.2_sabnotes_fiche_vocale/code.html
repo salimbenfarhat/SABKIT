@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SABNOTES — Fiche Vocale</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-black': '#0A0A0C',
+        'brand-white': '#FAFAFC',
+        'brand-gold': '#D4AF37',
+        'brand-gold-light': '#B89218',
+        'accent': '#D4AF37',
+        'on-accent': '#000000',
+        'success': '#2ECC71',
+        'on-success': '#000000',
+        'warning': '#E9C349',
+        'on-warning': '#000000',
+        'error': '#FF5449',
+        'on-error': '#000000',
+        'chart-gold': '#D4AF37',
+        'chart-amber': '#E9C349',
+        'chart-slate': '#758EDA',
+        'chart-bronze': '#A28F5C',
+        'light-primary': '#B89218',
+        'light-on-primary': '#000000',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#1A1A1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1A1E',
+        'light-surface-elevated': '#F1F3F5',
+        'light-on-surface-elevated': '#1A1A1E',
+        'light-border': '#E9ECEF',
+        'light-border-control': '#CED4DA',
+        'light-text-primary': '#1A1A1E',
+        'light-text-secondary': '#495057',
+        'light-text-muted': '#868E96',
+        'light-accent-soft': '#FFF9E6',
+        'light-on-accent-soft': '#574500',
+        'light-accent-text': '#B89218',
+        'dark-primary': '#D4AF37',
+        'dark-on-primary': '#000000',
+        'dark-background': '#0A0A0C',
+        'dark-on-background': '#F8F9FA',
+        'dark-surface': '#121216',
+        'dark-on-surface': '#F8F9FA',
+        'dark-surface-elevated': '#1C1C24',
+        'dark-on-surface-elevated': '#F8F9FA',
+        'dark-border': '#2E2E38',
+        'dark-border-control': '#4A4A58',
+        'dark-text-primary': '#F8F9FA',
+        'dark-text-secondary': '#CED4DA',
+        'dark-text-muted': '#868E96',
+        'dark-accent-soft': '#2E250E',
+        'dark-on-accent-soft': '#FFE088',
+        'dark-accent-text': '#D4AF37',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'chart-draw': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'chart-draw': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'chart-draw': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-background flex flex-col justify-between gap-gutter-lg px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <!-- En-tête contextuel -->
+      <header class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="SabnotesCapture.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Retour aux notes" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated text-dark-text-primary border border-dark-border hover:border-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-md" class="font-headline text-title-md text-dark-text-primary">Idée Reel SABKIT</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">10 déc. · 09:12 · Whisper local</span>
+          </div>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Supprimer la fiche vocale" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated text-dark-text-primary border border-dark-border hover:border-error hover:text-error transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+        </button>
+      </header>
+
+      <!-- Lecteur Audio & Forme d'Onde Interactive -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-gradient-to-b from-dark-surface-elevated to-dark-surface border border-dark-border p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <button type="button" id="audio-play-btn" onclick="toggleAudio()" aria-label="Lire ou mettre en pause" class="w-12 h-12 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0 transition-transform duration-state-change active:scale-95">
+            <span id="audio-play-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+          </button>
+
+          <!-- Forme d'onde statique haute précision (lue vs restante) -->
+          <div class="flex items-center gap-gutter-xs h-10 flex-1">
+            <span class="w-1 h-4 rounded-full bg-accent"></span>
+            <span class="w-1 h-8 rounded-full bg-accent"></span>
+            <span class="w-1 h-6 rounded-full bg-accent"></span>
+            <span class="w-1 h-10 rounded-full bg-accent"></span>
+            <span class="w-1 h-5 rounded-full bg-accent"></span>
+            <span class="w-1 h-7 rounded-full bg-accent"></span>
+            <span class="w-1 h-4 rounded-full bg-dark-border-control"></span>
+            <span class="w-1 h-9 rounded-full bg-dark-border-control"></span>
+            <span class="w-1 h-6 rounded-full bg-dark-border-control"></span>
+            <span class="w-1 h-8 rounded-full bg-dark-border-control"></span>
+            <span class="w-1 h-5 rounded-full bg-dark-border-control"></span>
+            <span class="w-1 h-7 rounded-full bg-dark-border-control"></span>
+            <span class="w-1 h-4 rounded-full bg-dark-border-control"></span>
+          </div>
+
+          <button type="button" id="speed-btn" onclick="cycleSpeed()" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-background border border-dark-border text-dark-accent-text font-label text-label-xs tabular-nums shrink-0">
+            1.0x
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text tabular-nums">00:18</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted tabular-nums">00:42</span>
+        </div>
+      </section>
+
+      <!-- Transcription Whisper Locale avec horodatages -->
+      <section class="rounded-lg bg-dark-surface border border-dark-border p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-gutter-sm border-b border-dark-border">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">TRANSCRIPTION WHISPER</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">FR · 98 % confiance</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-start gap-gutter-sm">
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text pt-gutter-xs shrink-0 tabular-nums">00:00</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary text-pretty">
+              Accroche vidéo : montrer comment une simple dictée vocale dans <strong class="text-dark-accent-text">SABNOTES</strong> devient un script prêt à tourner.
+            </p>
+          </div>
+
+          <div class="flex items-start gap-gutter-sm">
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted pt-gutter-xs shrink-0 tabular-nums">00:18</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-text-secondary text-pretty">
+              On envoie la note en un tap vers <strong class="text-dark-text-primary">SABBOX</strong> pour structurer les points clés, puis export direct vers le téléprompteur.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Actions 1-tap vers l'écosystème SABKIT -->
+    <footer class="flex flex-col gap-gutter-sm">
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <a href="../sabbox/SabboxChat.html" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-md rounded-md bg-accent text-on-accent font-body text-label-lg transition-transform duration-state-change active:scale-95">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+          <span>Vers SABBOX</span>
+        </a>
+        <a href="../sabbrain/SabbrainVault.html" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-md rounded-md bg-dark-surface-elevated border border-dark-border text-dark-text-primary font-body text-label-lg hover:border-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md text-dark-accent-text" aria-hidden="true">psychology</span>
+          <span>Vers SABBRAIN</span>
+        </a>
+      </div>
+      <a href="../sabprompter/SabprompterStudio.html" class="w-full inline-flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-md bg-dark-surface border border-dark-border text-dark-accent-text font-label text-label-sm hover:border-accent transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span>
+        <span>Exporter vers SABPROMPTER</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    var playing = false;
+    function toggleAudio() {
+      playing = !playing;
+      document.getElementById('audio-play-icon').textContent = playing ? 'pause' : 'play_arrow';
+    }
+    var speeds = ['1.0x', '1.5x', '2.0x'];
+    var sIdx = 0;
+    function cycleSpeed() {
+      sIdx = (sIdx + 1) % speeds.length;
+      document.getElementById('speed-btn').textContent = speeds[sIdx];
+    }
+  </script>
+
+
+</body></html>

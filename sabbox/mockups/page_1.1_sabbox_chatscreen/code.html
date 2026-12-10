@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="fr" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SABBOX — Écran Principal de Discussion</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-black': '#0A0A0C',
+        'brand-white': '#FAFAFC',
+        'brand-gold': '#D4AF37',
+        'brand-gold-light': '#B89218',
+        'accent': '#D4AF37',
+        'on-accent': '#000000',
+        'success': '#2ECC71',
+        'on-success': '#000000',
+        'warning': '#E9C349',
+        'on-warning': '#000000',
+        'error': '#FF5449',
+        'on-error': '#000000',
+        'chart-gold': '#D4AF37',
+        'chart-amber': '#E9C349',
+        'chart-slate': '#758EDA',
+        'chart-bronze': '#A28F5C',
+        'light-primary': '#B89218',
+        'light-on-primary': '#000000',
+        'light-background': '#F8F9FA',
+        'light-on-background': '#1A1A1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1A1E',
+        'light-surface-elevated': '#F1F3F5',
+        'light-on-surface-elevated': '#1A1A1E',
+        'light-border': '#E9ECEF',
+        'light-border-control': '#CED4DA',
+        'light-text-primary': '#1A1A1E',
+        'light-text-secondary': '#495057',
+        'light-text-muted': '#868E96',
+        'light-accent-soft': '#FFF9E6',
+        'light-on-accent-soft': '#574500',
+        'light-accent-text': '#B89218',
+        'dark-primary': '#D4AF37',
+        'dark-on-primary': '#000000',
+        'dark-background': '#0A0A0C',
+        'dark-on-background': '#F8F9FA',
+        'dark-surface': '#121216',
+        'dark-on-surface': '#F8F9FA',
+        'dark-surface-elevated': '#1C1C24',
+        'dark-on-surface-elevated': '#F8F9FA',
+        'dark-border': '#2E2E38',
+        'dark-border-control': '#4A4A58',
+        'dark-text-primary': '#F8F9FA',
+        'dark-text-secondary': '#CED4DA',
+        'dark-text-muted': '#868E96',
+        'dark-accent-soft': '#2E250E',
+        'dark-on-accent-soft': '#FFE088',
+        'dark-accent-text': '#D4AF37',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'chart-draw': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'chart-draw': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'chart-draw': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-background text-dark-text-primary font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-background flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- En-tête (Header Bar) -->
+    <header class="sticky top-0 z-20 bg-dark-surface border-b border-dark-border px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Bouton Hamburger (Ouverture du tiroir d'historique) -->
+        <a href="SabboxHistoryDrawer.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Ouvrir le tiroir d&#39;historique" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated text-dark-text-primary border border-dark-border transition-colors duration-state-change hover:border-accent hover:text-dark-accent-text active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </a>
+
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-dark-accent-text tracking-tight">SABBOX</span>
+          <!-- Sélecteur de Profil Actif -->
+          <button type="button" id="profile-btn" onclick="cycleProfile()" class="inline-flex items-center gap-gutter-xs text-dark-text-secondary hover:text-dark-text-primary transition-colors duration-state-change">
+            <span id="profile-label" data-design-text-token="body-sm" class="font-body text-body-sm">SABBOX Default</span>
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button data-component-id="button-icon-primary" data-component-type="button" data-component-variant="primary" type="button" aria-label="Nouvelle conversation" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent text-on-accent transition-transform duration-state-change hover:opacity-90 active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        </button>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Partager ou exporter la discussion" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-surface-elevated text-dark-text-primary border border-dark-border transition-colors duration-state-change hover:border-accent hover:text-dark-accent-text active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">share</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Zone de Fil de Chat (Chat Feed) -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Message Utilisateur : aligné à droite en Or SabAccent -->
+      <div class="flex flex-col items-end gap-gutter-xs">
+        <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted pr-gutter-xs">Toi · 09:41</span>
+        <div class="max-w-[85%] rounded-lg rounded-br-sm bg-accent text-on-accent px-gutter-lg py-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+            Donne-moi le mot de passe Wi-Fi invité et résume-le pour ma vidéo d&#39;onboarding.
+          </p>
+        </div>
+      </div>
+
+      <!-- Message IA : aligné à gauche en SabSurfaceElevated + Action Prompter + Sources RAG -->
+      <div class="flex flex-col items-start gap-gutter-xs">
+        <div class="flex items-center justify-between w-full max-w-[92%] px-gutter-xs">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">IA · gemini-2.5-flash</span>
+          <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;Envoyé au Prompter&#39;" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-accent-soft border border-dark-border text-dark-accent-text hover:border-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs">Prompter</span>
+          </button>
+        </div>
+
+        <article class="max-w-[92%] rounded-lg rounded-bl-sm bg-dark-surface-elevated border border-dark-border p-gutter-lg flex flex-col gap-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-text-primary text-pretty">
+            Le réseau invité est <strong class="text-dark-accent-text">SABLAB-Guest</strong>. Voici la phrase prête pour ton tournage :
+          </p>
+          <div class="rounded-md bg-dark-background border border-dark-border p-gutter-md">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-secondary text-pretty">
+              « Scannez ou demandez simplement à SABBOX : votre mémoire locale retrouve vos accès en une seconde. »
+            </p>
+          </div>
+          <!-- Sources RAG -->
+          <footer class="pt-gutter-sm border-t border-dark-border flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-body-sm text-dark-accent-text" aria-hidden="true">library_books</span>
+            <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">maison-wifi.md | MCP (SABBRAIN)</span>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Popup des Slash Commands -->
+      <section id="slash-menu" aria-label="Commandes Slash" class="rounded-lg bg-dark-surface border border-dark-border p-gutter-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-accent-text">SLASH COMMANDS</span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs text-dark-text-muted">Défilement</span>
+        </div>
+        <div class="flex gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="selectSlash(&#39;/action&#39;)" class="shrink-0 flex flex-col items-start px-gutter-md py-gutter-sm rounded-md bg-dark-surface-elevated border border-dark-border hover:border-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text">/action</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Outil MCP</span>
+          </button>
+          <button type="button" onclick="selectSlash(&#39;/addition&#39;)" class="shrink-0 flex flex-col items-start px-gutter-md py-gutter-sm rounded-md bg-dark-surface-elevated border border-dark-border hover:border-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text">/addition</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Calcul rapide</span>
+          </button>
+          <button type="button" onclick="selectSlash(&#39;/gras&#39;)" class="shrink-0 flex flex-col items-start px-gutter-md py-gutter-sm rounded-md bg-dark-surface-elevated border border-dark-border hover:border-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text">/gras</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Mise en relief</span>
+          </button>
+          <button type="button" onclick="selectSlash(&#39;/export&#39;)" class="shrink-0 flex flex-col items-start px-gutter-md py-gutter-sm rounded-md bg-dark-surface-elevated border border-dark-border hover:border-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text">/export</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Export .md</span>
+          </button>
+          <button type="button" onclick="selectSlash(&#39;/prompter&#39;)" class="shrink-0 flex flex-col items-start px-gutter-md py-gutter-sm rounded-md bg-dark-surface-elevated border border-dark-border hover:border-accent transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-accent-text">/prompter</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-text-muted">Téléprompteur</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barre d'Entrée & Contrôles Inférieurs -->
+    <footer class="sticky bottom-0 z-20 bg-dark-surface border-t border-dark-border px-page-margin py-gutter-md flex flex-col gap-gutter-sm">
+      <!-- Ligne de contrôles IA -->
+      <div class="flex items-center justify-between gap-gutter-xs flex-wrap">
+        <button type="button" id="model-btn" onclick="toggleModel()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-elevated border border-dark-border text-dark-text-primary hover:border-accent transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-sm text-dark-accent-text" aria-hidden="true">bolt</span>
+          <span id="model-label" data-design-text-token="label-xs" class="font-label text-label-xs">gemini-2.5-flash</span>
+          <span class="material-symbols-outlined text-body-sm text-dark-text-muted" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div class="flex items-center gap-gutter-xs">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-elevated border border-dark-border text-dark-text-primary hover:border-accent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-sm text-dark-accent-text" aria-hidden="true">attach_file</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Joindre</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-5 h-5 px-gutter-xs rounded-full bg-accent text-on-accent font-label text-label-xs tabular-nums">2</span>
+          </button>
+
+          <button type="button" id="sabbrain-toggle" onclick="toggleSabbrain()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-accent-soft border border-accent text-dark-accent-text transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">psychology</span>
+            <span id="sabbrain-label" data-design-text-token="label-xs" class="font-label text-label-xs">SABBRAIN : ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Champ de texte OutlinedTextField sombre avec Caméra OCR & Dictée Vocale -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="flex-1 flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-md bg-dark-surface-elevated border border-dark-border-control focus-within:border-accent">
+          <input id="chat-input" type="text" placeholder="Message ou /commande..." class="flex-1 bg-transparent border-0 p-0 text-dark-text-primary placeholder:text-dark-text-muted font-body text-body-md focus:ring-0 focus:outline-none">
+          <button type="button" aria-label="Scanner avec Caméra OCR" class="p-gutter-xs text-dark-text-secondary hover:text-dark-accent-text transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+          </button>
+          <button type="button" aria-label="Dictée vocale" class="p-gutter-xs text-dark-text-secondary hover:text-dark-accent-text transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+          </button>
+        </div>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" aria-label="Envoyer le message" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-accent text-on-accent transition-transform duration-state-change hover:opacity-90 active:scale-95 shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    var profiles = ['SABBOX Default', 'Expert Android', 'Rédacteur Pro'];
+    var profileIdx = 0;
+    function cycleProfile() {
+      profileIdx = (profileIdx + 1) % profiles.length;
+      document.getElementById('profile-label').textContent = profiles[profileIdx];
+    }
+    function selectSlash(cmd) {
+      var input = document.getElementById('chat-input');
+      input.value = cmd + ' ';
+      input.focus();
+    }
+    var models = ['gemini-2.5-flash', 'llama-3.3-70b'];
+    var modelIdx = 0;
+    function toggleModel() {
+      modelIdx = (modelIdx + 1) % models.length;
+      document.getElementById('model-label').textContent = models[modelIdx];
+    }
+    var brainOn = true;
+    function toggleSabbrain() {
+      brainOn = !brainOn;
+      var btn = document.getElementById('sabbrain-toggle');
+      var lbl = document.getElementById('sabbrain-label');
+      lbl.textContent = brainOn ? 'SABBRAIN : ON' : 'SABBRAIN : OFF';
+      if (brainOn) {
+        btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-accent-soft border border-accent text-dark-accent-text transition-colors duration-state-change';
+      } else {
+        btn.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-elevated border border-dark-border text-dark-text-muted transition-colors duration-state-change';
+      }
+    }
+  </script>
+
+
+</body></html>

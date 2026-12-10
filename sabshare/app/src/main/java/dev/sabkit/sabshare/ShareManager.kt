@@ -46,6 +46,8 @@ data class LoanItem(
     val friendName: String,
     val isLentByMe: Boolean, // true if I lent to friend, false if friend lent to me
     val isReturned: Boolean = false,
+    val amount: Double = 0.0,
+    val isMoneyLoan: Boolean = false,
     val iconEmoji: String = "📦"
 ) {
     fun toJson() = JSONObject().apply {
@@ -54,6 +56,8 @@ data class LoanItem(
         put("friendName", friendName)
         put("isLentByMe", isLentByMe)
         put("isReturned", isReturned)
+        put("amount", amount)
+        put("isMoneyLoan", isMoneyLoan)
         put("iconEmoji", iconEmoji)
     }
 
@@ -64,6 +68,8 @@ data class LoanItem(
             friendName = json.optString("friendName", "Ami"),
             isLentByMe = json.optBoolean("isLentByMe", true),
             isReturned = json.optBoolean("isReturned", false),
+            amount = json.optDouble("amount", 0.0),
+            isMoneyLoan = json.optBoolean("isMoneyLoan", false),
             iconEmoji = json.optString("iconEmoji", "📦")
         )
     }
@@ -111,7 +117,9 @@ class ShareManager(context: Context) {
     )
 
     private fun defaultLoans() = listOf(
-        LoanItem("l1", "Perceuse Bosch & Forets", "Lucas", isLentByMe = true, isReturned = false, iconEmoji = "🛠️"),
-        LoanItem("l2", "BD Tintin & Astérix", "Julien", isLentByMe = false, isReturned = false, iconEmoji = "📚")
+        LoanItem("l1", "Prêt de dépannage 50€", "Lucas", isLentByMe = true, isReturned = false, amount = 50.0, isMoneyLoan = true, iconEmoji = "💰"),
+        LoanItem("l2", "Avance Billet Concert 35€", "Sami", isLentByMe = false, isReturned = false, amount = 35.0, isMoneyLoan = true, iconEmoji = "💸"),
+        LoanItem("l3", "Perceuse Bosch & Forets", "Lucas", isLentByMe = true, isReturned = false, amount = 0.0, isMoneyLoan = false, iconEmoji = "🛠️"),
+        LoanItem("l4", "BD Tintin & Astérix", "Julien", isLentByMe = false, isReturned = false, amount = 0.0, isMoneyLoan = false, iconEmoji = "📚")
     )
 }

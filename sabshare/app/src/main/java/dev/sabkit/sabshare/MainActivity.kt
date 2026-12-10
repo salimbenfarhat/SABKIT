@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -167,7 +166,7 @@ fun SabShareApp(manager: ShareManager) {
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "🛠️ ${loans.count { !it.isReturned }} prêts d'objets en cours",
+                                "💰 ${loans.count { !it.isReturned }} prêts & emprunts en cours",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = SabTextMuted,
                                 fontSize = 11.sp
@@ -199,7 +198,7 @@ fun SabShareApp(manager: ShareManager) {
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("Prêts d'Objets (${loans.size})", color = if (selectedTab == 1) SabAccent else SabTextMuted, fontWeight = FontWeight.Bold) }
+                        text = { Text("Prêts & Dépannages (${loans.size})", color = if (selectedTab == 1) SabAccent else SabTextMuted, fontWeight = FontWeight.Bold) }
                     )
                 }
 
@@ -309,7 +308,7 @@ fun SabShareApp(manager: ShareManager) {
                                                 }
                                         ) {
                                             Text(
-                                                if (loan.isReturned) "✓ Rendu" else "En cours",
+                                                if (loan.isReturned) "✓ Rendu / Réglé" else "En cours",
                                                 color = if (loan.isReturned) Color(0xFF4CAF50) else SabAccentText,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -347,25 +346,34 @@ fun SabShareApp(manager: ShareManager) {
             if (showAddDialog) {
                 var titleInput by remember { mutableStateOf("") }
                 var friendInput by remember { mutableStateOf("") }
+                var amountInput by remember { mutableStateOf("") }
 
                 AlertDialog(
                     onDismissRequest = { showAddDialog = false },
                     containerColor = SabSurfaceElevated,
-                    title = { Text(if (selectedTab == 0) "Ajouter un frais partagé" else "Nouveau prêt d'objet", color = SabTextPrimary) },
+                    title = { Text(if (selectedTab == 0) "Ajouter un frais partagé" else "Nouveau prêt (Objet / Argent)", color = SabTextPrimary) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
                                 value = titleInput,
                                 onValueChange = { titleInput = it },
-                                label = { Text(if (selectedTab == 0) "Titre (ex: Resto Le Vieux Port)" else "Objet (ex: Perceuse Bosch)", color = SabTextMuted) },
+                                label = { Text(if (selectedTab == 0) "Titre (ex: Resto Le Vieux Port)" else "Objet ou Prêt (ex: Dépannage 50€)", color = SabTextMuted) },
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = SabTextPrimary, unfocusedTextColor = SabTextPrimary)
                             )
                             OutlinedTextField(
                                 value = friendInput,
                                 onValueChange = { friendInput = it },
-                                label = { Text(if (selectedTab == 0) "Montant total en €" else "Nom de l'ami", color = SabTextMuted) },
+                                label = { Text("Nom de l'ami", color = SabTextMuted) },
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = SabTextPrimary, unfocusedTextColor = SabTextPrimary)
                             )
+                            if (selectedTab == 0) {
+                                OutlinedTextField(
+                                    value = amountInput,
+                                    onValueChange = { amountInput = it },
+                                    label = { Text("Montant total en €", color = SabTextMuted) },
+                                    colors = OutlinedTextFieldDefaults.colors(focusedTextColor = SabTextPrimary, unfocusedTextColor = SabTextPrimary)
+                                )
+                            }
                         }
                     },
                     confirmButton = {
@@ -373,12 +381,15 @@ fun SabShareApp(manager: ShareManager) {
                             onClick = {
                                 if (titleInput.isNotBlank() && friendInput.isNotBlank()) {
                                     if (selectedTab == 0) {
-                                        val totalAmt = friendInput.toDoubleOrNull() ?: 0.0
+                                        val totalAmt = amountInput.toDoubleOrNull() ?: 0.0
                                         val newList = groupExpenses + GroupExpenseItem(System.currentTimeMillis().toString(), titleInput, totalAmt, paidBy = "Moi", participantsCount = 3, iconEmoji = "🍕", category = "Sorties")
                                         groupExpenses = newList
                                         manager.saveGroupExpenses(newList)
                                     } else {
-                                        val newList = loans + LoanItem(System.currentTimeMillis().toString(), titleInput, friendInput, isLentByMe = true, iconEmoji = "📦")
+                                        val moneyVal = titleInput.toDoubleOrNull()
+                                        val isMoney = moneyVal != null || titleInput.contains("€")
+                                        val icon = if (isMoney) "💰" else "📦"
+                                        val newList = loans + LoanItem(System.currentTimeMillis().toString(), titleInput, friendInput, isLentByMe = true, amount = moneyVal ?: 0.0, isMoneyLoan = isMoney, iconEmoji = icon)
                                         loans = newList
                                         manager.saveLoans(newList)
                                     }
