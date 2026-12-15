@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,11 +88,10 @@ fun SabprompterSplashLogo(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.graphicsLayer(alpha = logoAlpha)
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            Image(
+                painter = painterResource(id = R.drawable.icon_stitch),
                 contentDescription = "Icône SABPROMPTER",
-                tint = SabBrandGold,
-                modifier = Modifier.size(112.dp)
+                modifier = Modifier.size(120.dp)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -198,8 +196,8 @@ fun SplashScreen(
                 painter = painterResource(id = R.drawable.logo_sablab_gold),
                 contentDescription = "SABLAB",
                 modifier = Modifier
-                    .width(130.dp)
-                    .height(48.dp)
+                    .width(180.dp)
+                    .height(64.dp)
             )
         }
     }

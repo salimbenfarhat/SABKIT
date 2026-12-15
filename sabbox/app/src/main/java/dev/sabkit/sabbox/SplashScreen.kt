@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,12 +89,11 @@ fun SabboxSplashLogo(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.graphicsLayer(alpha = logoAlpha)
         ) {
-            // Exact Vector Emblem without grey box (directly on pure OLED black background)
-            Icon(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            // Full Stitch PNG Icon with Squircle Frame & Golden Stroke
+            Image(
+                painter = painterResource(id = R.drawable.icon_stitch),
                 contentDescription = "Icône SABBOX",
-                tint = SabBrandGold,
-                modifier = Modifier.size(112.dp)
+                modifier = Modifier.size(120.dp)
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -194,7 +193,7 @@ fun SplashScreen(
             glowAlpha = glowAlpha.value
         )
 
-        // Bottom Footer: Official SABLAB Gold PNG Logo on Transparent Background
+        // Bottom Footer: Enlarged Official SABLAB Gold PNG Logo
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -204,8 +203,8 @@ fun SplashScreen(
                 painter = painterResource(id = R.drawable.logo_sablab_gold),
                 contentDescription = "SABLAB",
                 modifier = Modifier
-                    .width(130.dp)
-                    .height(48.dp)
+                    .width(180.dp)
+                    .height(64.dp)
             )
         }
     }
