@@ -8,8 +8,8 @@ import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 
 import android.graphics.Bitmap
@@ -25,9 +25,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
@@ -36,6 +39,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -289,149 +293,144 @@ fun SabboxScreen(
 
     Surface(modifier = Modifier.fillMaxSize(), color = SabBg) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            // Header
+
+            // Header Bar (Aligné 100% avec Stitch page_1.1_sabbox_chatscreen/code.html)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onOpenDrawer) {
-                        Text("☰", style = MaterialTheme.typography.titleLarge, color = SabAccent)
-                    }
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        "SABBOX",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = SabAccent
-                    )
-                    Spacer(Modifier.width(8.dp))
-
-                    if (isIncognitoMode) {
-                        Surface(
-                            color = SabAccentSoft,
-                            shape = MaterialTheme.shapes.small,
-                            modifier = Modifier
-                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
-                                .clickable { onToggleIncognito(false) }
-                        ) {
-                            Text(
-                                "INCOGNITO ✕",
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = SabAccentText
-                            )
+                    // Hamburger Button
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .size(40.dp)
+                            .border(1.dp, SabBorder, RoundedCornerShape(10.dp))
+                            .clickable { onOpenDrawer() }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Menu, contentDescription = "Tiroir d'historique", tint = SabTextPrimary, modifier = Modifier.size(20.dp))
                         }
-                    } else {
-                        Box {
+                    }
+
+                    Spacer(Modifier.width(10.dp))
+
+                    Column {
+                        Text(
+                            "SABBOX",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = SabAccentText
+                        )
+
+                        if (isIncognitoMode) {
                             Surface(
-                                color = SabSurfaceElevated,
-                                shape = MaterialTheme.shapes.small,
+                                color = SabAccentSoft,
+                                shape = RoundedCornerShape(6.dp),
                                 modifier = Modifier
-                                    .border(1.dp, SabBorder, MaterialTheme.shapes.small)
-                                    .clickable { profileMenuExpanded = true }
+                                    .border(1.dp, SabAccent, RoundedCornerShape(6.dp))
+                                    .clickable { onToggleIncognito(false) }
                             ) {
+                                Text(
+                                    "INCOGNITO ✕",
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    color = SabAccentText
+                                )
+                            }
+                        } else {
+                            Box {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.clickable { profileMenuExpanded = true },
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         "${activeProfile.name} ▾",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SabTextPrimary
+                                        fontSize = 12.sp,
+                                        color = SabTextMuted
                                     )
                                 }
-                            }
 
-                            DropdownMenu(
-                                expanded = profileMenuExpanded,
-                                onDismissRequest = { profileMenuExpanded = false }
-                            ) {
-                                Text(
-                                    "PROFIL ACTIF",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = SabTextMuted,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                )
-                                profileManager.getProfiles().forEach { profile ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                profile.name,
-                                                color = if (profile.id == activeProfile.id) SabAccentText else SabTextPrimary
-                                            )
-                                        },
-                                        onClick = {
-                                            profileManager.activeProfileId = profile.id
-                                            activeProfile = profile
-                                            currentProvider = profile.provider
-                                            currentModel = profile.model
-                                            profileMenuExpanded = false
-                                        }
+                                DropdownMenu(
+                                    expanded = profileMenuExpanded,
+                                    onDismissRequest = { profileMenuExpanded = false }
+                                ) {
+                                    Text(
+                                        "PROFIL ACTIF",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = SabTextMuted,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                                     )
+                                    profileManager.getProfiles().forEach { profile ->
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    profile.name,
+                                                    color = if (profile.id == activeProfile.id) SabAccentText else SabTextPrimary
+                                                )
+                                            },
+                                            onClick = {
+                                                profileManager.activeProfileId = profile.id
+                                                activeProfile = profile
+                                                currentProvider = profile.provider
+                                                currentModel = profile.model
+                                                profileMenuExpanded = false
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            Spacer(Modifier.height(8.dp))
-
-            // Sub-header title with 1-Tap New Chat (+) Icon and Export Share Button
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (isIncognitoMode) {
-                    Text(
-                        text = "Mode éphémère — Aucun historique sauvegardé",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SabAccentText
-                    )
-                } else {
-                    Text(
-                        text = activeThread.title,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SabTextMuted,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = onNewChatClicked,
-                            modifier = Modifier.size(28.dp)
-                        ) {
-                            Text(
-                                text = "+",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = SabAccent,
-                                fontWeight = FontWeight.Bold
-                            )
+                // Action Buttons Right: (+) New Chat & (Share) Export
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Button (+) New Chat
+                    Surface(
+                        color = SabAccent,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clickable { onNewChatClicked() }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Add, contentDescription = "Nouvelle conversation", tint = Color.Black, modifier = Modifier.size(22.dp))
                         }
+                    }
 
-                        Spacer(Modifier.width(4.dp))
-
-                        IconButton(
-                            onClick = { ChatExportHelper.exportChatThread(context, activeThread) },
-                            modifier = Modifier.size(28.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Share,
-                                contentDescription = "Exporter la discussion active",
-                                tint = SabAccent,
-                                modifier = Modifier.size(16.dp)
-                            )
+                    // Button (Share) Export Chat
+                    Surface(
+                        color = SabSurfaceElevated,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .size(40.dp)
+                            .border(1.dp, SabBorder, RoundedCornerShape(10.dp))
+                            .clickable { ChatExportHelper.exportChatThread(context, activeThread) }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Share, contentDescription = "Exporter la discussion active", tint = SabTextPrimary, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            // Sub-header Conversation Title
+            if (!isIncognitoMode) {
+                Text(
+                    text = activeThread.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SabTextMuted,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)
+                )
+            }
 
             // Chat Messages List
             LazyColumn(
@@ -880,8 +879,16 @@ fun MessageBubble(role: String, text: String, sources: List<String> = emptyList(
     ) {
         Surface(
             color = if (isMe) SabAccent else SabSurfaceElevated,
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.widthIn(max = 320.dp)
+            shape = if (isMe) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 4.dp)
+                    else RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp),
+            modifier = Modifier
+                .widthIn(max = 320.dp)
+                .border(
+                    1.dp,
+                    if (isMe) SabAccent else SabBorder,
+                    if (isMe) RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 16.dp, bottomEnd = 4.dp)
+                    else RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp)
+                )
         ) {
             Column(Modifier.padding(12.dp)) {
                 Row(
@@ -890,32 +897,34 @@ fun MessageBubble(role: String, text: String, sources: List<String> = emptyList(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        role,
+                        if (isMe) "Toi" else "IA · $role",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isMe) SabOnAccent.copy(alpha = 0.7f) else SabTextMuted
+                        fontWeight = FontWeight.Bold,
+                        color = if (isMe) SabOnAccent.copy(alpha = 0.8f) else SabAccentText
                     )
 
                     if (!isMe) {
                         Surface(
-                            color = SabAccent.copy(alpha = 0.15f),
-                            shape = MaterialTheme.shapes.small,
+                            color = SabAccentSoft,
+                            shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
-                                .border(1.dp, SabAccent, MaterialTheme.shapes.small)
+                                .border(1.dp, SabAccent, RoundedCornerShape(12.dp))
                                 .clickable {
                                     exportResponseToSabPrompter(context, text)
                                 }
                         ) {
                             Text(
                                 text = "🎥 Prompter",
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
                                 color = SabAccentText
                             )
                         }
                     }
                 }
 
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(6.dp))
                 FormattedMessageText(
                     text = text,
                     textColor = if (isMe) SabOnAccent else SabTextPrimary
@@ -925,30 +934,20 @@ fun MessageBubble(role: String, text: String, sources: List<String> = emptyList(
                     Spacer(Modifier.height(8.dp))
                     HorizontalDivider(color = SabBorder, thickness = 0.5.dp)
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        "📚 Sources utilisées :",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = SabTextMuted
-                    )
-                    Spacer(Modifier.height(4.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        sources.forEach { source ->
-                            Surface(
-                                color = SabSurface,
-                                shape = MaterialTheme.shapes.small,
-                                modifier = Modifier.border(1.dp, SabBorder, MaterialTheme.shapes.small)
-                            ) {
-                                Text(
-                                    source,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = SabAccentText,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
+                        Text(
+                            "📚 ",
+                            fontSize = 12.sp
+                        )
+                        Text(
+                            sources.joinToString(" | "),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 11.sp,
+                            color = SabTextMuted
+                        )
                     }
                 }
             }
@@ -975,10 +974,10 @@ fun ThinkingBubble(providerName: String, modelName: String) {
     ) {
         Surface(
             color = SabSurfaceElevated,
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp),
             modifier = Modifier
                 .widthIn(max = 320.dp)
-                .border(1.dp, SabBorder, MaterialTheme.shapes.medium)
+                .border(1.dp, SabBorder, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 4.dp, bottomEnd = 16.dp))
         ) {
             Column(Modifier.padding(12.dp)) {
                 Text(
