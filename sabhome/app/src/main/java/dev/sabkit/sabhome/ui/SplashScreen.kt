@@ -7,21 +7,18 @@ import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,13 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.sabkit.sabhome.R
-import dev.sabkit.sabhome.SabAccent
-import dev.sabkit.sabhome.SabAccentText
-import dev.sabkit.sabhome.SabBg
-import dev.sabkit.sabhome.SabSurfaceElevated
-import dev.sabkit.sabhome.SabTextMuted
-import dev.sabkit.sabhome.SabTextSecondary
-
+import dev.sabkit.sabhome.SabBrandBlack
+import dev.sabkit.sabhome.SabBrandGold
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -88,7 +80,7 @@ fun SabhomeSplashLogo(
                     .background(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                SabAccent.copy(alpha = 0.45f),
+                                SabBrandGold.copy(alpha = 0.45f),
                                 Color.Transparent
                             )
                         ),
@@ -100,24 +92,14 @@ fun SabhomeSplashLogo(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.graphicsLayer(alpha = logoAlpha)
         ) {
-            Surface(
-                color = SabSurfaceElevated,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier
-                    .size(96.dp)
-                    .border(2.dp, SabAccent, RoundedCornerShape(24.dp))
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                        contentDescription = null,
-                        tint = SabAccentText,
-                        modifier = Modifier.size(64.dp)
-                    )
-                }
-            }
+            Icon(
+                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                contentDescription = "Icône SABHOME",
+                tint = SabBrandGold,
+                modifier = Modifier.size(112.dp)
+            )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Text(
                 text = "SABHOME",
@@ -125,8 +107,8 @@ fun SabhomeSplashLogo(
                     fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 32.sp,
-                    letterSpacing = 2.sp,
-                    color = SabAccentText
+                    letterSpacing = (-0.5).sp,
+                    color = SabBrandGold
                 )
             )
 
@@ -137,9 +119,9 @@ fun SabhomeSplashLogo(
                 style = TextStyle(
                     fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 14.sp,
-                    letterSpacing = 0.5.sp,
-                    color = SabTextSecondary
+                    fontSize = 16.sp,
+                    letterSpacing = 0.sp,
+                    color = Color(0xFFCED4DA)
                 )
             )
         }
@@ -187,14 +169,19 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SabBg)
+            .background(SabBrandBlack)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = "SABKIT · MODULE 07",
-            style = MaterialTheme.typography.labelSmall,
-            color = SabTextMuted,
+            style = TextStyle(
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp,
+                letterSpacing = 1.sp,
+                color = Color(0xFF868E96)
+            ),
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 16.dp)
@@ -205,22 +192,17 @@ fun SplashScreen(
             glowAlpha = glowAlpha.value
         )
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 16.dp)
+                .padding(bottom = 24.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("SAB", fontWeight = FontWeight.Black, fontSize = 16.sp, color = Color.White)
-                Text("LAB", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = SabAccent)
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                "Digital Experience Laboratory",
-                style = MaterialTheme.typography.labelSmall,
-                fontSize = 10.sp,
-                color = SabTextMuted
+            Image(
+                painter = painterResource(id = R.drawable.logo_sablab_gold),
+                contentDescription = "SABLAB",
+                modifier = Modifier
+                    .width(130.dp)
+                    .height(48.dp)
             )
         }
     }
