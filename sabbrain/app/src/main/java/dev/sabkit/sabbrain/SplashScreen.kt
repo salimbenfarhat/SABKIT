@@ -8,15 +8,19 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,7 +63,7 @@ private fun playSplashSound(context: Context) {
 }
 
 @Composable
-fun SablabLogo(
+fun SabbrainSplashLogo(
     logoAlpha: Float = 1f,
     glowAlpha: Float = 0f
 ) {
@@ -69,12 +73,12 @@ fun SablabLogo(
         if (glowAlpha > 0f) {
             Box(
                 modifier = Modifier
-                    .size(220.dp)
+                    .size(240.dp)
                     .graphicsLayer(alpha = glowAlpha)
                     .background(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                SabAccent.copy(alpha = 0.5f),
+                                SabAccent.copy(alpha = 0.45f),
                                 Color.Transparent
                             )
                         ),
@@ -86,39 +90,40 @@ fun SablabLogo(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.graphicsLayer(alpha = logoAlpha)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+            Surface(
+                color = SabSurfaceElevated,
+                shape = RoundedCornerShape(24.dp),
+                modifier = Modifier
+                    .size(96.dp)
+                    .border(2.dp, SabAccent, RoundedCornerShape(24.dp))
             ) {
-                Text(
-                    text = "SAB",
-                    style = TextStyle(
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 42.sp,
-                        letterSpacing = 2.sp,
-                        color = Color.White
-                    )
-                )
-                Text(
-                    text = "LAB",
-                    style = TextStyle(
-                        fontFamily = FontFamily.SansSerif,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 42.sp,
-                        letterSpacing = 2.sp,
-                        color = SabAccent
-                    )
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Text("🧠", fontSize = 44.sp)
+                }
             }
-            Spacer(modifier = Modifier.height(6.dp))
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
-                text = "SABBRAIN — Digital Experience Laboratory",
+                text = "SABBRAIN",
+                style = TextStyle(
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 32.sp,
+                    letterSpacing = 2.sp,
+                    color = SabAccentText
+                )
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Mémoire Documentaire Markdown",
                 style = TextStyle(
                     fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 11.sp,
-                    letterSpacing = 1.sp,
+                    fontSize = 14.sp,
+                    letterSpacing = 0.5.sp,
                     color = SabTextSecondary
                 )
             )
@@ -167,12 +172,41 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SabBg),
+            .background(SabBg)
+            .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
-        SablabLogo(
+        Text(
+            text = "SABKIT · MODULE 04",
+            style = MaterialTheme.typography.labelSmall,
+            color = SabTextMuted,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 16.dp)
+        )
+
+        SabbrainSplashLogo(
             logoAlpha = logoAlpha.value,
             glowAlpha = glowAlpha.value
         )
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("SAB", fontWeight = FontWeight.Black, fontSize = 16.sp, color = Color.White)
+                Text("LAB", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = SabAccent)
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "Digital Experience Laboratory",
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.sp,
+                color = SabTextMuted
+            )
+        }
     }
 }
