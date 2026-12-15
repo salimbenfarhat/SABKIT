@@ -1,0 +1,19 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGrad" x1="64" y1="64" x2="448" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2D77D"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9A7B1C"/>
+    </linearGradient>
+    <linearGradient id="surfGrad" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A1A22"/>
+      <stop offset="100%" stop-color="#0C0C10"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#surfGrad)" stroke="url(#goldGrad)" stroke-width="6"/>
+  <!-- SABBUDGET: Segmented Donut Ring (Gold + Indigo) -->
+  <circle cx="256" cy="256" r="108" stroke="#2E2E38" stroke-width="26"/>
+  <path d="M256 148A108 108 0 1 1 153.28 289.37" stroke="url(#goldGrad)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M162.47 202A108 108 0 0 1 232 150.69" stroke="#3F51B5" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="24" fill="url(#goldGrad)"/>
+</svg>
